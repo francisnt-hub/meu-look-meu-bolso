@@ -347,6 +347,7 @@
       text-align: left;
       box-shadow: var(--shadow);
     }
+    .quick-card.wide { grid-column: 1 / -1; }
     .quick-card .q-icon { font-size: 22px; margin-bottom: 6px; display: block; }
     .quick-card .q-title { font-weight: 700; font-size: 14px; color: var(--text); }
     .quick-card .q-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -687,7 +688,7 @@
         <button type="button" class="nav-item" data-page="stores">🛍️ Guia de Lojas</button>
         <button type="button" class="nav-item" data-page="wardrobe">👗 Guarda-Roupa</button>
         <button type="button" class="nav-item" data-page="wishlist">⏳ Wishlist 72h</button>
-        <button type="button" class="nav-item" data-page="expenses">🧾 Gastos & Checklist</button>
+        <button type="button" class="nav-item" data-page="expenses">🧾 Gastos</button>
         <button type="button" class="nav-item" data-page="history">📅 Histórico Mensal</button>
         <button type="button" class="nav-item" data-page="forecast">🔮 Próximo Mês</button>
         <button type="button" class="nav-item" data-page="ai">✦ Consultora IA</button>
@@ -745,16 +746,37 @@
             <span class="q-title">Wishlist 72h</span>
             <span class="q-sub" id="home-wish-count">0 peças em pausa</span>
           </button>
+          <button type="button" class="quick-card" data-goto="expenses">
+            <span class="q-icon">🧾</span>
+            <span class="q-title">Gastos</span>
+            <span class="q-sub" id="home-expenses-count">0 compras registadas</span>
+          </button>
+          <button type="button" class="quick-card" data-goto="history">
+            <span class="q-icon">📅</span>
+            <span class="q-title">Histórico Mensal</span>
+            <span class="q-sub" id="home-history-count">0 meses guardados</span>
+          </button>
+          <button type="button" class="quick-card wide" data-goto="forecast">
+            <span class="q-icon">🔮</span>
+            <span class="q-title">Próximo Mês</span>
+            <span class="q-sub" id="home-forecast-sub">Sobra prevista: 0,00 €</span>
+          </button>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom:8px;">
-            <span class="pill">Dica do Dia • Suas Lojas</span>
-            <button type="button" id="next-tip-btn" class="btn-soft" style="padding:5px 10px;">Outra dica</button>
+          <div class="row" style="margin-bottom:10px;">
+            <strong>Gastos por Categoria</strong>
+            <span id="home-cat-month" class="muted" style="font-size:12px;"></span>
           </div>
-          <h3 id="home-tip-store" class="serif" style="margin:4px 0; font-size:20px;">Vinted</h3>
-          <p id="home-tip-text" class="muted" style="margin:0 0 12px; line-height:1.45;"></p>
-          <button type="button" class="btn-outline" style="width:100%;" data-goto="stores">Editar / Adicionar Lojas</button>
+          <div class="row wrap" style="gap:16px; align-items:center;">
+            <div id="home-donut" style="width:128px; height:128px; border-radius:999px; position:relative; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--card-soft);">
+              <div style="width:78px; height:78px; border-radius:999px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+                <span class="muted" style="font-size:10px;">Total</span>
+                <strong id="home-donut-total" style="font-size:12px;">0 €</strong>
+              </div>
+            </div>
+            <div id="home-cat-legend" style="flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px;"></div>
+          </div>
         </div>
       </section>
 
@@ -861,25 +883,28 @@
         <div id="wishlist-list"></div>
       </section>
 
-      <!-- EXPENSES & CHECKLIST PAGE -->
+      <!-- EXPENSES PAGE -->
       <section id="page-expenses" class="page hidden">
         <div class="section-head">
-          <h2 class="serif">Gastos & Checklist</h2>
+          <h2 class="serif">Gastos</h2>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 10px; font-size:16px;">Registar compra de roupa</h3>
-          <div class="field"><input id="exp-desc" type="text" placeholder="Descrição (ex.: Calças ganga Zara)" /></div>
+          <h3 style="margin:0 0 10px; font-size:16px;">Registar compra</h3>
+          <div class="field"><input id="exp-desc" type="text" placeholder="Descrição (ex.: Camisa Zara)" /></div>
+          <div class="field">
+            <label for="exp-cat" class="muted" style="font-size:12px; display:block; margin-bottom:4px;">Categoria do orçamento</label>
+            <select id="exp-cat"></select>
+          </div>
           <div class="row">
-            <div class="field" style="flex:1; margin:0;"><input id="exp-amount" type="number" step="0.5" min="0" placeholder="Valor (€)" /></div>
+            <div class="field" style="flex:1; margin:0;"><input id="exp-amount" type="number" step="0.01" min="0" placeholder="Valor (€)" /></div>
             <button type="button" id="add-exp-btn" class="btn-primary" style="width:auto; padding:11px 18px;">Registar</button>
           </div>
           <div id="expenses-list" style="margin-top:12px;"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 6px; font-size:16px;">Checklist Mensal</h3>
-          <div id="checklist-items"></div>
+          <div class="row" style="margin-top:4px; padding-top:12px; border-top:2px solid var(--border);">
+            <strong>Total gasto</strong>
+            <strong id="expenses-total" style="font-size:18px; color:var(--primary-dark);">0,00 €</strong>
+          </div>
         </div>
       </section>
 
@@ -979,7 +1004,7 @@
           <div id="forecast-sub" class="hero-sub">Baseado no salário e contas fixas</div>
           <div class="hero-stats">
             <div>
-              <div class="hero-kicker">Contas Fixas (Casa + Dia a Dia)</div>
+              <div class="hero-kicker">Contas Fixas (Total)</div>
               <div id="forecast-fixed" style="font-size:18px; font-weight:700; margin-top:2px;">0,00 €</div>
             </div>
             <div>
@@ -1243,24 +1268,70 @@
         window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
       }
 
+      const isFashionItem = (item) => !!(item && (item.isFashion || /roupa|moda/i.test(item.name || '')));
+
+      function findBudgetItem(itemId) {
+        if (!itemId) return null;
+        for (const cat of state.budget.categories) {
+          const item = (cat.items || []).find(i => i.id === itemId);
+          if (item) return { cat, item };
+        }
+        return null;
+      }
+
+      // Despesa "Roupas" do orçamento: usada para gastos antigos ou vindos do Armário/Wishlist
+      function getDefaultFashionItemId() {
+        for (const cat of state.budget.categories) {
+          const item = (cat.items || []).find(isFashionItem);
+          if (item) return item.id;
+        }
+        return null;
+      }
+
+      function getExpenseItemId(e) {
+        if (e.itemId && findBudgetItem(e.itemId)) return e.itemId;
+        return getDefaultFashionItemId();
+      }
+
+      // Quanto já foi gasto em cada despesa do orçamento (+ gastos sem categoria)
+      function getSpending() {
+        const byItem = {};
+        let unassigned = 0;
+        state.expenses.forEach(e => {
+          const amt = Number(e.amount || 0);
+          const id = getExpenseItemId(e);
+          if (id) byItem[id] = (byItem[id] || 0) + amt;
+          else unassigned += amt;
+        });
+        return { byItem, unassigned };
+      }
+
       function getTotals() {
         const income = Number(state.budget.income || 0);
+        const spending = getSpending();
         let plannedTotal = 0;
         let fashionCap = 0;
+        let fashionSpent = 0;
+        let overrun = spending.unassigned;
         state.budget.categories.forEach(cat => {
           cat.items.forEach(item => {
-            plannedTotal += Number(item.value || 0);
-            if (item.isFashion || /roupa|moda/i.test(item.name)) {
-              fashionCap += Number(item.value || 0);
+            const planned = Number(item.value || 0);
+            const spent = spending.byItem[item.id] || 0;
+            plannedTotal += planned;
+            overrun += Math.max(0, spent - planned);
+            if (isFashionItem(item)) {
+              fashionCap += planned;
+              fashionSpent += spent;
             }
           });
         });
-        const fashionSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
         const extraFashion = Math.max(0, fashionSpent - fashionCap);
-        const total = plannedTotal + extraFashion;
+        // Total do mês = o que está planeado + o que já passou do planeado
+        const total = plannedTotal + overrun;
         const left = income - total;
         const rate = income > 0 ? Math.max(0, (left / income) * 100) : 0;
-        return { income, plannedTotal, total, left, rate, fashionCap, fashionSpent, extraFashion, fashionLeft: fashionCap - fashionSpent };
+        return { income, plannedTotal, total, left, rate, fashionCap, fashionSpent, extraFashion, fashionLeft: fashionCap - fashionSpent, totalSpent, overrun, spending };
       }
 
       // AUTH
@@ -1389,17 +1460,39 @@
         $('home-stores-count').textContent = `${state.stores.length} lojas guardadas`;
         $('home-wish-count').textContent = `${state.wishlist.length} peças em pausa`;
 
-        if (state.stores.length > 0) {
-          const idx = tipIndex % state.stores.length;
-          const st = state.stores[idx];
-          $('home-tip-store').textContent = st.name;
-          $('home-tip-text').textContent = st.tip || `Foco: ${st.category || 'Escolhas conscientes'}`;
-        }
+        const nExp = (state.expenses || []).length;
+        $('home-expenses-count').textContent = `${nExp} ${nExp === 1 ? 'compra registada' : 'compras registadas'}`;
+        const nHist = (state.history || []).length;
+        $('home-history-count').textContent = `${nHist} ${nHist === 1 ? 'mês guardado' : 'meses guardados'}`;
+        $('home-forecast-sub').textContent = `Sobra prevista: ${eur(getNextMonthForecast().baseLeft)}`;
+
+        // Gastos por Categoria (mês em curso)
+        const cats = getCategoryBreakdownSnapshot();
+        const catTotal = Math.max(1, cats.reduce((a, c) => a + Number(c.value || 0), 0));
+        const palette = ['#C46A4E', '#3A7D5C', '#B89763', '#6B5B95', '#4A7C9B'];
+        let accDeg = 0;
+        const stops = cats.map((c, i) => {
+          const start = accDeg;
+          accDeg += (Number(c.value || 0) / catTotal) * 360;
+          return `${palette[i % palette.length]} ${start.toFixed(1)}deg ${accDeg.toFixed(1)}deg`;
+        });
+        $('home-donut').style.background = `conic-gradient(${stops.join(', ') || 'var(--card-soft) 0deg 360deg'})`;
+        $('home-donut-total').textContent = eur(t.total);
+        $('home-cat-month').textContent = `${getMonthKey(new Date())} (em curso)`;
+        $('home-cat-legend').innerHTML = cats.map((c, i) => {
+          const pct = ((Number(c.value || 0) / catTotal) * 100).toFixed(0);
+          return `
+            <div class="row" style="font-size:12px;">
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span style="width:10px; height:10px; border-radius:999px; background:${palette[i % palette.length]}; display:inline-block;"></span>
+                <strong></strong>
+              </span>
+              <span class="muted">${eur(c.value)} (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+        $('home-cat-legend').querySelectorAll('strong').forEach((el, i) => { el.textContent = cats[i].name; });
       }
-      $('next-tip-btn').addEventListener('click', () => {
-        tipIndex++;
-        renderHome();
-      });
 
       // RENDER BUDGET
       function renderBudget() {
@@ -1413,14 +1506,7 @@
         $('budget-bar').style.background = t.left >= 0 ? 'var(--primary)' : 'var(--red)';
         $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
         $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
-        const noteEl = $('budget-expenses-note');
-        if (noteEl) {
-          if (t.fashionSpent > 0) {
-            noteEl.innerHTML = `🛍️ <strong>Compras registadas em Gastos:</strong> ${eur(t.fashionSpent)}` + (t.extraFashion > 0 ? ` (<span style="color:var(--red);">${eur(t.extraFashion)} acima do teto, já descontado do salário</span>)` : ` (dentro do teto mensal)`);
-          } else {
-            noteEl.textContent = 'As compras que registar em Gastos são abatidas automaticamente aqui no seu orçamento.';
-          }
-        }
+        renderBudgetNote(t);
 
         const wrap = $('budget-categories');
         wrap.innerHTML = '';
@@ -1490,21 +1576,37 @@
             slider.step = 5;
             slider.value = item.value;
 
+            // Linha "Gasto X de Y" com os gastos registados nesta despesa
+            const spentLine = document.createElement('div');
+            spentLine.style.fontSize = '12px';
+            spentLine.style.marginTop = '4px';
+            const updateSpentLine = () => {
+              const spent = t.spending.byItem[item.id] || 0;
+              if (spent <= 0) { spentLine.className = 'muted'; spentLine.style.color = ''; spentLine.textContent = 'Ainda sem gastos registados'; return; }
+              const rest = Number(item.value || 0) - spent;
+              spentLine.className = '';
+              spentLine.style.color = rest >= 0 ? 'var(--green)' : 'var(--red)';
+              spentLine.textContent = `Gasto: ${eur(spent)} de ${eur(item.value)} • ` + (rest >= 0 ? `Restam ${eur(rest)}` : `Passou ${eur(-rest)}`);
+            };
+            updateSpentLine();
+
             iNum.addEventListener('input', (e) => {
               item.value = Math.max(0, Number(e.target.value || 0));
               slider.value = item.value;
               saveState();
+              updateSpentLine();
               updateBudgetSummaryOnly();
             });
             slider.addEventListener('input', (e) => {
               item.value = Number(e.target.value || 0);
               iNum.value = item.value;
               saveState();
+              updateSpentLine();
               updateBudgetSummaryOnly();
             });
 
             top.append(iName, iNum, delItem);
-            row.append(top, slider);
+            row.append(top, slider, spentLine);
             card.appendChild(row);
           });
 
@@ -1524,6 +1626,20 @@
         });
       }
 
+      function renderBudgetNote(t) {
+        const noteEl = $('budget-expenses-note');
+        if (!noteEl) return;
+        if (t.totalSpent > 0) {
+          const balance = t.income - t.totalSpent;
+          noteEl.innerHTML =
+            `🧾 <strong>Já gastou este mês:</strong> ${eur(t.totalSpent)} de ${eur(t.plannedTotal)} planeados` +
+            `<br>💶 <strong>Saldo do salário agora:</strong> <span style="color:${balance >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:700;">${eur(balance)}</span>` +
+            (t.overrun > 0 ? `<br><span style="color:var(--red);">⚠️ ${eur(t.overrun)} acima do planeado, já somado ao total de gastos</span>` : '');
+        } else {
+          noteEl.textContent = 'Tudo o que registar em Gastos é descontado automaticamente aqui, na categoria que escolher.';
+        }
+      }
+
       function updateBudgetSummaryOnly() {
         const t = getTotals();
         $('budget-total').textContent = eur(t.total);
@@ -1533,14 +1649,7 @@
         $('budget-bar').style.width = pct + '%';
         $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
         $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
-        const noteEl = $('budget-expenses-note');
-        if (noteEl) {
-          if (t.fashionSpent > 0) {
-            noteEl.innerHTML = `🛍️ <strong>Compras registadas em Gastos:</strong> ${eur(t.fashionSpent)}` + (t.extraFashion > 0 ? ` (<span style="color:var(--red);">${eur(t.extraFashion)} acima do teto, já descontado do salário</span>)` : ` (dentro do teto mensal)`);
-          } else {
-            noteEl.textContent = 'As compras que registar em Gastos são abatidas automaticamente aqui no seu orçamento.';
-          }
-        }
+        renderBudgetNote(t);
         renderHome();
       }
 
@@ -1865,19 +1974,49 @@
         });
       }
 
-      // EXPENSES & CHECKLIST
+      // EXPENSES (cada gasto fica ligado a uma despesa do Orçamento)
       function renderExpenses() {
+        // Seletor de categoria: grupos = categorias, opções = despesas do Orçamento
+        const sel = $('exp-cat');
+        const prev = sel.value || getDefaultFashionItemId() || '';
+        sel.innerHTML = '';
+        state.budget.categories.forEach(cat => {
+          const group = document.createElement('optgroup');
+          group.label = cat.name;
+          (cat.items || []).forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.name;
+            group.appendChild(opt);
+          });
+          if (group.children.length) sel.appendChild(group);
+        });
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+
         const list = $('expenses-list');
         list.innerHTML = '';
+        if (state.expenses.length === 0) {
+          list.innerHTML = '<div class="muted" style="padding:8px 0;">Ainda não registou nenhum gasto.</div>';
+        }
         state.expenses.forEach((e, idx) => {
+          const ref = findBudgetItem(getExpenseItemId(e));
           const row = document.createElement('div');
           row.className = 'row';
           row.style.padding = '8px 0';
           row.style.borderTop = '1px solid var(--border)';
           row.innerHTML = `
-            <div><strong>${e.desc}</strong><div class="muted">${eur(e.amount)}</div></div>
-            <button type="button" class="btn-danger" data-del-e="${idx}">✕</button>
+            <div style="min-width:0;">
+              <strong class="e-desc"></strong>
+              <div class="muted e-cat" style="font-size:12px;"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+              <strong>${eur(e.amount)}</strong>
+              <button type="button" class="btn-danger" data-del-e="${idx}">✕</button>
+            </div>
           `;
+          row.querySelector('.e-desc').textContent = e.desc;
+          const dateTxt = e.date ? new Date(e.date).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) + ' • ' : '';
+          row.querySelector('.e-cat').textContent = dateTxt + (ref ? `${ref.cat.name} › ${ref.item.name}` : 'Sem categoria');
           row.querySelector('[data-del-e]').addEventListener('click', () => {
             state.expenses.splice(idx, 1);
             saveState();
@@ -1886,31 +2025,22 @@
           list.appendChild(row);
         });
 
-        const chkWrap = $('checklist-items');
-        chkWrap.innerHTML = '';
-        state.checklist.forEach((c) => {
-          const row = document.createElement('label');
-          row.className = 'chk-row';
-          row.innerHTML = `<input type="checkbox" ${c.checked ? 'checked' : ''} /><span style="${c.checked ? 'text-decoration:line-through; color:var(--muted);' : ''}">${c.label}</span>`;
-          row.querySelector('input').addEventListener('change', (ev) => {
-            c.checked = ev.target.checked;
-            saveState();
-            renderExpenses();
-          });
-          chkWrap.appendChild(row);
-        });
+        const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        $('expenses-total').textContent = eur(totalSpent);
       }
 
       $('add-exp-btn').addEventListener('click', () => {
         const desc = $('exp-desc').value.trim();
-        const amount = Number($('exp-amount').value || 0);
-        if (!desc || amount <= 0) return toast('Indique descrição e valor válido');
-        state.expenses.unshift({ id: 'e-' + Date.now(), desc, amount });
+        const amount = Number(String($('exp-amount').value || 0).replace(',', '.'));
+        const itemId = $('exp-cat').value;
+        if (!desc || !(amount > 0)) return toast('Indique descrição e valor válido');
+        if (!itemId) return toast('Escolha a categoria do orçamento');
+        state.expenses.unshift({ id: 'e-' + Date.now(), desc, amount, itemId, date: new Date().toISOString() });
         $('exp-desc').value = '';
         $('exp-amount').value = '';
         saveState();
         renderAll();
-        toast('Compra registada');
+        toast('Compra registada e descontada do orçamento');
       });
 
       // AI LOCAL ASSISTANT (with Wardrobe/Wishlist visual cards + direct store search links)
@@ -2109,10 +2239,11 @@
 
       function getCategoryBreakdownSnapshot() {
         const t = getTotals();
+        // Por categoria: o planeado, ou o gasto se já passou do planeado
         const cats = state.budget.categories.map((cat, idx) => {
-          let sum = cat.items.reduce((acc, it) => acc + Number(it.value || 0), 0);
-          if (idx === state.budget.categories.length - 1 && t.extraFashion > 0) {
-            sum += t.extraFashion;
+          let sum = cat.items.reduce((acc, it) => acc + Math.max(Number(it.value || 0), t.spending.byItem[it.id] || 0), 0);
+          if (idx === state.budget.categories.length - 1 && t.spending.unassigned > 0) {
+            sum += t.spending.unassigned;
           }
           return { name: cat.name, value: sum };
         });
@@ -2304,12 +2435,14 @@
         const income = Number(state.budget.income || 0);
         let fixedCosts = 0;
         let plannedFashion = 0;
-        state.budget.categories.forEach((cat, idx) => {
-          cat.items.forEach(item => {
-            const val = Number(item.value || 0);
-            if (item.isFashion || /roupa|moda/i.test(item.name)) {
+        // Todas as despesas do Orçamento contam como contas fixas do próximo mês,
+        // exceto as de moda (que formam o teto de compras planeado).
+        (state.budget.categories || []).forEach(cat => {
+          (cat.items || []).forEach(item => {
+            const val = Number(String(item.value ?? 0).replace(',', '.')) || 0;
+            if (item.isFashion || /roupa|moda/i.test(item.name || '')) {
               plannedFashion += val;
-            } else if (idx === 0 || /renda|casa|água|luz|gás|internet|supermercado|transporte/i.test(item.name)) {
+            } else {
               fixedCosts += val;
             }
           });
