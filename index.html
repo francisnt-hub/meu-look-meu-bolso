@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meu Look, Meu Bolso" />
+  <meta name="theme-color" content="#FAF6F1" />
+  <title>Meu Look, Meu Bolso</title>
+  <style>
+    :root {
+      --bg: #FAF6F1;
+      --card: #FFFFFF;
+      --card-soft: #F5ECE3;
+      --primary: #C46A4E;
+      --primary-dark: #A55339;
+      --rose: #E8C5BA;
+      --gold: #B89763;
+      --text: #2C221E;
+      --muted: #7B6B63;
+      --border: #EAE0D6;
+      --green: #3A7D5C;
+      --red: #C0392B;
+      --shadow: 0 8px 24px rgba(44, 34, 30, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 15px;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-soft {
+      background: var(--card-soft);
+      color: var(--primary-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-danger {
+      background: #FDF0EE;
+      color: var(--red);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #FFFDFB;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(196, 106, 78, 0.12);
+    }
+
+    /* AUTH SCREEN */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, #FAF6F1 0%, #F2E4D8 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(44, 34, 30, 0.08);
+      border: 1px solid var(--border);
+    }
+    .auth-badge {
+      display: inline-block;
+      background: var(--card-soft);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-soft);
+      padding: 4px;
+      border-radius: 14px;
+      margin: 18px 0;
+    }
+    .auth-tab {
+      background: transparent;
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+    }
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 16px 0 12px;
+      position: relative;
+    }
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .social-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* APP SHELL */
+    #app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 78px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 246, 241, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* DRAWER */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 34, 30, 0.42);
+      z-index: 40;
+    }
+    #drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--bg);
+      z-index: 50;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 12px 0 36px rgba(44, 34, 30, 0.16);
+      overflow-y: auto;
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 18px 0;
+      flex: 1;
+    }
+    .nav-item {
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-item.active {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* MAIN CONTENT */
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #2C221E 0%, #5B382C 100%);
+      color: #FFFDFB;
+      border: none;
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 14px 30px rgba(44, 34, 30, 0.18);
+      margin-bottom: 16px;
+    }
+    .hero-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #E8C5BA;
+      font-weight: 700;
+    }
+    .hero-value {
+      font-size: 36px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: #E8DDD4;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .quick-card .q-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+    .quick-card .q-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .quick-card .q-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 22px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .pill {
+      display: inline-block;
+      background: var(--card-soft);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 10px;
+      background: var(--card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Budget Editor */
+    .budget-cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inline-edit {
+      border: 1px dashed transparent;
+      background: transparent;
+      padding: 4px 6px;
+      font-weight: 700;
+      border-radius: 8px;
+      width: 100%;
+    }
+    .inline-edit:hover, .inline-edit:focus {
+      border-color: var(--border);
+      background: #FFFDFB;
+    }
+    .expense-row {
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .expense-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .expense-num {
+      width: 92px;
+      text-align: right;
+      padding: 7px 8px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    input[type="range"] {
+      padding: 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--primary);
+    }
+
+    /* Wardrobe Grid */
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .item-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--card-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 28px;
+    }
+    .item-body { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .item-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+    /* Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 50vh;
+      overflow-y: auto;
+      padding-bottom: 8px;
+    }
+    .msg {
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 88%;
+    }
+    .msg.bot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+    .msg.user {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(255, 253, 251, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bnav-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+    }
+    .bnav-btn .ico { font-size: 19px; }
+    .bnav-btn.active { color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%);
+      background: #2C221E;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      pointer-events: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Row helpers */
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .chk-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen">
+    <div class="auth-card">
+      <span class="auth-badge">Boutique Pessoal</span>
+      <h1 class="serif" style="margin:0; font-size:30px;">Meu Look, Meu Bolso</h1>
+      <p class="muted" style="margin:6px 0 0;">O seu espaço de estilo, guarda-roupa e controlo mensal num só lugar.</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active">Entrar</button>
+        <button type="button" id="tab-signup" class="auth-tab">Criar Conta</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="signup-name-wrap" class="field hidden">
+          <label for="auth-name">O seu nome</label>
+          <input id="auth-name" type="text" placeholder="Ex.: Sofia" />
+        </div>
+        <div class="field">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" type="email" placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="field">
+          <label for="auth-password">Palavra-passe</label>
+          <div class="pw-wrap">
+            <input id="auth-password" type="password" placeholder="••••••••" />
+            <button type="button" id="pw-toggle-btn" class="pw-toggle">Ver</button>
+          </div>
+        </div>
+        <p id="auth-error" class="hidden" style="color:var(--red); font-size:12px; margin:0 0 10px;"></p>
+        <button type="submit" id="auth-submit-btn" class="btn-primary">Entrar</button>
+      </form>
+
+      <div class="divider">ou entrar rapidamente com</div>
+      <div class="social-grid">
+        <button type="button" class="social-btn" data-provider="Apple"><span></span>Apple</button>
+        <button type="button" class="social-btn" data-provider="Gmail"><span>G</span>Gmail</button>
+        <button type="button" class="social-btn" data-provider="Hotmail"><span>✉</span>Hotmail</button>
+      </div>
+
+      <button type="button" id="guest-btn" class="btn-outline" style="width:100%;">Continuar como convidada</button>
+      <p class="muted" style="text-align:center; font-size:11px; margin:12px 0 0;">
+        Os seus dados ficam guardados localmente no seu telemóvel.
+      </p>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <button type="button" id="open-drawer-btn" class="icon-btn" aria-label="Abrir menu">☰</button>
+      <div class="topbar-title serif">Meu Look, Meu Bolso</div>
+      <button type="button" id="quick-ai-btn" class="icon-btn" aria-label="Abrir Consultora IA">✦</button>
+    </header>
+
+    <div id="drawer-backdrop" class="hidden"></div>
+    <aside id="drawer" class="hidden" aria-label="Menu principal">
+      <div class="row" style="margin-bottom:8px;">
+        <div>
+          <div class="serif" style="font-size:20px; font-weight:700;">Meu Look, Meu Bolso</div>
+          <div id="drawer-user" class="muted">Convidada</div>
+        </div>
+        <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <nav class="drawer-nav">
+        <button type="button" class="nav-item" data-page="home">🏠 Início</button>
+        <button type="button" class="nav-item" data-page="budget">💶 Orçamento Mensal</button>
+        <button type="button" class="nav-item" data-page="stores">🛍️ Guia de Lojas</button>
+        <button type="button" class="nav-item" data-page="wardrobe">👗 Guarda-Roupa</button>
+        <button type="button" class="nav-item" data-page="wishlist">⏳ Wishlist 72h</button>
+        <button type="button" class="nav-item" data-page="expenses">🧾 Gastos & Checklist</button>
+        <button type="button" class="nav-item" data-page="ai">✦ Consultora IA</button>
+      </nav>
+
+      <div style="display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--border); padding-top:12px;">
+        <button type="button" id="export-backup-btn" class="btn-soft">Exportar Backup (.json)</button>
+        <button type="button" id="logout-btn" class="btn-outline">Terminar Sessão</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- HOME PAGE -->
+      <section id="page-home" class="page">
+        <div style="margin-bottom:14px;">
+          <div id="home-date" class="muted" style="text-transform:capitalize;"></div>
+          <h2 id="home-greeting" class="serif" style="margin:2px 0 0; font-size:28px;">Olá!</h2>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-kicker">Disponível para moda este mês</div>
+          <div id="hero-fashion-left" class="hero-value serif">40,00 €</div>
+          <div id="hero-fashion-sub" class="hero-sub">Teto definido: 40 € • Gasto: 0 €</div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-kicker">Sobra Mensal Real</div>
+              <div id="hero-balance" style="font-size:20px; font-weight:700; margin-top:2px;">80,00 €</div>
+            </div>
+            <div>
+              <div class="hero-kicker">Taxa de Poupança</div>
+              <div id="hero-rate" style="font-size:20px; font-weight:700; margin-top:2px;">8,9%</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:16px; background:#C46A4E;" data-goto="ai">Perguntar à Consultora IA</button>
+        </div>
+
+        <div class="quick-grid">
+          <button type="button" class="quick-card" data-goto="budget">
+            <span class="q-icon">💶</span>
+            <span class="q-title">Orçamento</span>
+            <span class="q-sub">Categorias 100% editáveis</span>
+          </button>
+          <button type="button" class="quick-card" data-goto="stores">
+            <span class="q-icon">🛍️</span>
+            <span class="q-title">Guia de Lojas</span>
+            <span class="q-sub" id="home-stores-count">5 lojas guardadas</span>
+          </button>
+          <button type="button" class="quick-card" data-goto="wardrobe">
+            <span class="q-icon">👗</span>
+            <span class="q-title">Guarda-Roupa</span>
+            <span class="q-sub">Fotos & inspirações</span>
+          </button>
+          <button type="button" class="quick-card" data-goto="wishlist">
+            <span class="q-icon">⏳</span>
+            <span class="q-title">Wishlist 72h</span>
+            <span class="q-sub" id="home-wish-count">0 peças em pausa</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <span class="pill">Dica do Dia • Suas Lojas</span>
+            <button type="button" id="next-tip-btn" class="btn-soft" style="padding:5px 10px;">Outra dica</button>
+          </div>
+          <h3 id="home-tip-store" class="serif" style="margin:4px 0; font-size:20px;">Vinted</h3>
+          <p id="home-tip-text" class="muted" style="margin:0 0 12px; line-height:1.45;"></p>
+          <button type="button" class="btn-outline" style="width:100%;" data-goto="stores">Editar / Adicionar Lojas</button>
+        </div>
+      </section>
+
+      <!-- BUDGET PAGE -->
+      <section id="page-budget" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Orçamento Mensal</h2>
+          <button type="button" id="reset-budget-btn" class="btn-soft">Restaurar</button>
+        </div>
+
+        <div class="card">
+          <label for="income-input" class="muted" style="font-weight:700; display:block; margin-bottom:6px;">Salário líquido mensal (€)</label>
+          <input id="income-input" type="number" step="10" min="0" />
+          <div class="row" style="margin-top:14px;">
+            <div>
+              <div class="muted">Total de gastos</div>
+              <div id="budget-total" style="font-size:18px; font-weight:700;">0 €</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted">Sobra / défice</div>
+              <div id="budget-left" style="font-size:18px; font-weight:700;">0 €</div>
+            </div>
+          </div>
+          <div class="progress-track"><div id="budget-bar" class="progress-fill" style="width:0%;"></div></div>
+          <div class="row muted">
+            <span id="budget-rate">Poupança: 0%</span>
+            <span id="budget-fashion-cap">Teto Moda: 40 €</span>
+          </div>
+        </div>
+
+        <div id="budget-categories"></div>
+        <button type="button" id="add-category-btn" class="btn-primary">+ Nova Categoria</button>
+      </section>
+
+      <!-- STORES PAGE -->
+      <section id="page-stores" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Guia de Lojas</h2>
+          <button type="button" id="reset-stores-btn" class="btn-soft">Restaurar</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px; font-size:16px;">Adicionar nova loja</h3>
+          <div class="field"><input id="store-name" type="text" placeholder="Nome da loja (ex.: Pull&Bear)" /></div>
+          <div class="field"><input id="store-cat" type="text" placeholder="Foco (ex.: Básicos, Festas, Promoções)" /></div>
+          <div class="field"><textarea id="store-tip" rows="2" placeholder="A sua dica pessoal ou estratégia para esta loja"></textarea></div>
+          <div class="field"><input id="store-link" type="url" placeholder="Link opcional (https://...)" /></div>
+          <button type="button" id="add-store-btn" class="btn-primary">+ Guardar Loja</button>
+        </div>
+
+        <div id="stores-list"></div>
+      </section>
+
+      <!-- WARDROBE PAGE -->
+      <section id="page-wardrobe" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Guarda-Roupa</h2>
+          <span class="pill" id="wardrobe-count">0 peças</span>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px; font-size:16px;">Adicionar peça ou inspiração</h3>
+          <div class="field"><input id="item-name" type="text" placeholder="Nome da peça (ex.: Blazer bege)" /></div>
+          <div class="row">
+            <div class="field" style="flex:1;"><input id="item-store" type="text" placeholder="Loja (ex.: Zara)" /></div>
+            <div class="field" style="width:110px;"><input id="item-price" type="number" step="0.5" min="0" placeholder="€" /></div>
+          </div>
+          <div class="field">
+            <label for="item-photo">Foto (opcional)</label>
+            <input id="item-photo" type="file" accept="image/*" />
+          </div>
+          <div class="row">
+            <button type="button" id="add-wardrobe-btn" class="btn-primary" style="flex:1;">Guardar no Armário</button>
+            <button type="button" id="add-wishlist-btn" class="btn-soft" style="padding:13px 12px;">+ Wishlist 72h</button>
+          </div>
+        </div>
+
+        <div id="wardrobe-list" class="wardrobe-grid"></div>
+      </section>
+
+      <!-- WISHLIST PAGE -->
+      <section id="page-wishlist" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Wishlist 72h</h2>
+          <span class="pill">Anti-impulso</span>
+        </div>
+        <p class="muted" style="margin-top:-6px;">Deixe uma peça em pausa antes de comprar. Se ainda fizer sentido depois, compre com consciência.</p>
+        <div id="wishlist-list"></div>
+      </section>
+
+      <!-- EXPENSES & CHECKLIST PAGE -->
+      <section id="page-expenses" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Gastos & Checklist</h2>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px; font-size:16px;">Registar compra de roupa</h3>
+          <div class="field"><input id="exp-desc" type="text" placeholder="Descrição (ex.: Calças ganga Zara)" /></div>
+          <div class="row">
+            <div class="field" style="flex:1; margin:0;"><input id="exp-amount" type="number" step="0.5" min="0" placeholder="Valor (€)" /></div>
+            <button type="button" id="add-exp-btn" class="btn-primary" style="width:auto; padding:11px 18px;">Registar</button>
+          </div>
+          <div id="expenses-list" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:16px;">Checklist Mensal</h3>
+          <div id="checklist-items"></div>
+        </div>
+      </section>
+
+      <!-- AI ASSISTANT PAGE -->
+      <section id="page-ai" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Consultora IA</h2>
+          <span class="pill">Local</span>
+        </div>
+        <div class="card">
+          <div id="chat-box" class="chat-box"></div>
+          <div class="row wrap" style="margin-top:8px;">
+            <button type="button" class="btn-soft quick-prompt" data-q="Quanto posso gastar em roupa?">Quanto posso gastar?</button>
+            <button type="button" class="btn-soft quick-prompt" data-q="Devo comprar uma peça por 35€?">Avaliar peça de 35€</button>
+            <button type="button" class="btn-soft quick-prompt" data-q="Dica para as minhas lojas">Dica de lojas</button>
+          </div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="Escreva a sua dúvida..." />
+            <button type="button" id="chat-send-btn" class="btn-primary" style="width:auto; padding:10px 16px;">Enviar</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação rápida">
+      <button type="button" class="bnav-btn" data-page="home"><span class="ico">🏠</span>Início</button>
+      <button type="button" class="bnav-btn" data-page="budget"><span class="ico">💶</span>Orçamento</button>
+      <button type="button" class="bnav-btn" data-page="stores"><span class="ico">🛍️</span>Lojas</button>
+      <button type="button" class="bnav-btn" data-page="wardrobe"><span class="ico">👗</span>Armário</button>
+      <button type="button" class="bnav-btn" data-page="ai"><span class="ico">✦</span>Amiga IA</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'meu_look_meu_bolso_v2';
+
+      // Safe storage wrapper (prevents crash in restricted/private mode)
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      const defaultBudget = {
+        income: 900,
+        categories: [
+          {
+            id: 'cat-1',
+            name: 'Casa & Contas Fixas',
+            items: [
+              { id: 'i-1', name: 'Renda ou Prestação', value: 380 },
+              { id: 'i-2', name: 'Água, Luz, Gás & Internet', value: 80 }
+            ]
+          },
+          {
+            id: 'cat-2',
+            name: 'Dia a Dia & Mobilidade',
+            items: [
+              { id: 'i-3', name: 'Supermercado', value: 180 },
+              { id: 'i-4', name: 'Transportes / Combustível', value: 60 }
+            ]
+          },
+          {
+            id: 'cat-3',
+            name: 'Moda, Beleza & Lazer',
+            items: [
+              { id: 'i-5', name: 'Roupas & Acessórios', value: 40, isFashion: true },
+              { id: 'i-6', name: 'Cabelo, Unhas & Skincare', value: 30 },
+              { id: 'i-7', name: 'Restaurantes & Subscrições', value: 50 }
+            ]
+          }
+        ]
+      };
+
+      const defaultStores = [
+        { id: 's-1', name: 'Vinted', category: 'Ocasiões especiais & festas', tip: 'Procure peças usadas 1 vez ou com etiqueta antes de comprar novo.', link: 'https://www.vinted.pt', featured: true },
+        { id: 's-2', name: 'Zara', category: 'Básicos & cápsula', tip: 'Espere pelos saldos para blazers, casacos e peças estruturadas.', link: 'https://www.zara.com/pt/', featured: false },
+        { id: 's-3', name: 'Mango', category: 'Básicos elegantes', tip: 'Ótima para neutros versáteis que combinam com quase tudo no armário.', link: 'https://shop.mango.com/pt', featured: false },
+        { id: 's-4', name: 'H&M / Stradivarius / Pull&Bear', category: 'Casual e confortável', tip: 'Foque em t-shirts lisas, malhas e ganga de corte clássico.', link: '', featured: false },
+        { id: 's-5', name: 'Shein / Temu', category: 'Anti-impulso', tip: 'Aplique a regra das 72h no carrinho antes de pagar qualquer encomenda.', link: '', featured: false }
+      ];
+
+      const defaultChecklist = [
+        { id: 'c-1', label: 'Confirmar sobra real no planeador antes de abrir lojas', checked: false },
+        { id: 'c-2', label: 'Aplicar regra de 72h em Shein / Temu / compras por impulso', checked: false },
+        { id: 'c-3', label: 'Verificar na Vinted se há opção semelhante para festas', checked: false },
+        { id: 'c-4', label: 'Registar cada compra de roupa para abater ao teto mensal', checked: false },
+        { id: 'c-5', label: 'Separar 1 peça parada do armário para vender na Vinted', checked: false }
+      ];
+
+      let state = loadState() || {
+        user: null,
+        budget: JSON.parse(JSON.stringify(defaultBudget)),
+        stores: JSON.parse(JSON.stringify(defaultStores)),
+        wardrobe: [],
+        wishlist: [],
+        expenses: [],
+        checklist: JSON.parse(JSON.stringify(defaultChecklist)),
+        chat: [
+          { from: 'bot', text: 'Olá! Sou a sua Consultora de Estilo & Bolso. Pergunte-me quanto pode gastar este mês ou se vale a pena comprar uma peça!' }
+        ]
+      };
+
+      let tipIndex = 0;
+      let authMode = 'login';
+      let currentPage = 'home';
+
+      const $ = (id) => document.getElementById(id);
+      const eur = (n) => Number(n || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function getTotals() {
+        const income = Number(state.budget.income || 0);
+        let total = 0;
+        let fashionCap = 0;
+        state.budget.categories.forEach(cat => {
+          cat.items.forEach(item => {
+            total += Number(item.value || 0);
+            if (item.isFashion || /roupa|moda/i.test(item.name)) {
+              fashionCap += Number(item.value || 0);
+            }
+          });
+        });
+        const fashionSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const left = income - total;
+        const rate = income > 0 ? Math.max(0, (left / income) * 100) : 0;
+        return { income, total, left, rate, fashionCap, fashionSpent, fashionLeft: fashionCap - fashionSpent };
+      }
+
+      // AUTH
+      function showApp() {
+        $('auth-screen').classList.add('hidden');
+        $('app-shell').classList.remove('hidden');
+        const name = state.user?.name || 'Convidada';
+        $('drawer-user').textContent = state.user ? `${name}${state.user.provider ? ' • ' + state.user.provider : ''}` : 'Convidada';
+        $('home-greeting').textContent = `Olá, ${name}!`;
+        navigate(currentPage);
+      }
+
+      function showAuth() {
+        $('app-shell').classList.add('hidden');
+        $('auth-screen').classList.remove('hidden');
+      }
+
+      $('tab-login').addEventListener('click', () => {
+        authMode = 'login';
+        $('tab-login').classList.add('active');
+        $('tab-signup').classList.remove('active');
+        $('signup-name-wrap').classList.add('hidden');
+        $('auth-submit-btn').textContent = 'Entrar';
+        $('auth-error').classList.add('hidden');
+      });
+
+      $('tab-signup').addEventListener('click', () => {
+        authMode = 'signup';
+        $('tab-signup').classList.add('active');
+        $('tab-login').classList.remove('active');
+        $('signup-name-wrap').classList.remove('hidden');
+        $('auth-submit-btn').textContent = 'Criar Conta';
+        $('auth-error').classList.add('hidden');
+      });
+
+      $('pw-toggle-btn').addEventListener('click', () => {
+        const inp = $('auth-password');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('pw-toggle-btn').textContent = show ? 'Ocultar' : 'Ver';
+      });
+
+      $('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = $('auth-email').value.trim();
+        const pw = $('auth-password').value.trim();
+        const name = $('auth-name').value.trim() || email.split('@')[0] || 'Utilizadora';
+        if (!email || pw.length < 4) {
+          $('auth-error').textContent = 'Insira um e-mail válido e palavra-passe com pelo menos 4 caracteres.';
+          $('auth-error').classList.remove('hidden');
+          return;
+        }
+        state.user = { name, email, provider: authMode === 'signup' ? 'Conta Nova' : 'E-mail' };
+        saveState();
+        showApp();
+      });
+
+      document.querySelectorAll('.social-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const provider = btn.dataset.provider;
+          state.user = { name: `Utilizadora ${provider}`, email: '', provider };
+          saveState();
+          showApp();
+          toast(`Sessão iniciada com ${provider}`);
+        });
+      });
+
+      $('guest-btn').addEventListener('click', () => {
+        state.user = { name: 'Convidada', email: '', provider: 'Local' };
+        saveState();
+        showApp();
+      });
+
+      $('logout-btn').addEventListener('click', () => {
+        closeDrawer();
+        state.user = null;
+        saveState();
+        showAuth();
+      });
+
+      // DRAWER & NAV
+      function openDrawer() {
+        $('drawer-backdrop').classList.remove('hidden');
+        $('drawer').classList.remove('hidden');
+      }
+      function closeDrawer() {
+        $('drawer-backdrop').classList.add('hidden');
+        $('drawer').classList.add('hidden');
+      }
+      $('open-drawer-btn').addEventListener('click', openDrawer);
+      $('close-drawer-btn').addEventListener('click', closeDrawer);
+      $('drawer-backdrop').addEventListener('click', closeDrawer);
+      $('quick-ai-btn').addEventListener('click', () => navigate('ai'));
+
+      function navigate(page) {
+        currentPage = page;
+        document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+        const target = $('page-' + page);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-item, .bnav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.page === page);
+        });
+        closeDrawer();
+        renderAll();
+        window.scrollTo(0, 0);
+      }
+
+      document.querySelectorAll('[data-page]').forEach(el => {
+        el.addEventListener('click', () => navigate(el.dataset.page));
+      });
+      document.querySelectorAll('[data-goto]').forEach(el => {
+        el.addEventListener('click', () => navigate(el.dataset.goto));
+      });
+
+      // RENDER HOME
+      function renderHome() {
+        const d = new Date();
+        $('home-date').textContent = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+        const t = getTotals();
+        $('hero-fashion-left').textContent = eur(t.fashionLeft);
+        $('hero-fashion-sub').textContent = `Teto definido: ${eur(t.fashionCap)} • Gasto: ${eur(t.fashionSpent)}`;
+        $('hero-balance').textContent = eur(t.left);
+        $('hero-balance').style.color = t.left >= 0 ? '#A8E6CF' : '#FFB3B3';
+        $('hero-rate').textContent = t.rate.toFixed(1).replace('.', ',') + '%';
+        $('home-stores-count').textContent = `${state.stores.length} lojas guardadas`;
+        $('home-wish-count').textContent = `${state.wishlist.length} peças em pausa`;
+
+        if (state.stores.length > 0) {
+          const idx = tipIndex % state.stores.length;
+          const st = state.stores[idx];
+          $('home-tip-store').textContent = st.name;
+          $('home-tip-text').textContent = st.tip || `Foco: ${st.category || 'Escolhas conscientes'}`;
+        }
+      }
+      $('next-tip-btn').addEventListener('click', () => {
+        tipIndex++;
+        renderHome();
+      });
+
+      // RENDER BUDGET
+      function renderBudget() {
+        const t = getTotals();
+        $('income-input').value = state.budget.income;
+        $('budget-total').textContent = eur(t.total);
+        $('budget-left').textContent = eur(t.left);
+        $('budget-left').style.color = t.left >= 0 ? 'var(--green)' : 'var(--red)';
+        const pct = t.income > 0 ? Math.min(100, (t.total / t.income) * 100) : 0;
+        $('budget-bar').style.width = pct + '%';
+        $('budget-bar').style.background = t.left >= 0 ? 'var(--primary)' : 'var(--red)';
+        $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
+        $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
+
+        const wrap = $('budget-categories');
+        wrap.innerHTML = '';
+        state.budget.categories.forEach((cat, cIdx) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const header = document.createElement('div');
+          header.className = 'budget-cat-header';
+          const nameInp = document.createElement('input');
+          nameInp.className = 'inline-edit';
+          nameInp.style.fontSize = '16px';
+          nameInp.value = cat.name;
+          nameInp.addEventListener('change', (e) => {
+            cat.name = e.target.value.trim() || 'Categoria';
+            saveState();
+          });
+          const delCat = document.createElement('button');
+          delCat.type = 'button';
+          delCat.className = 'btn-danger';
+          delCat.textContent = 'Apagar';
+          delCat.addEventListener('click', () => {
+            state.budget.categories.splice(cIdx, 1);
+            saveState();
+            renderAll();
+          });
+          header.append(nameInp, delCat);
+          card.appendChild(header);
+
+          cat.items.forEach((item, iIdx) => {
+            const row = document.createElement('div');
+            row.className = 'expense-row';
+            const top = document.createElement('div');
+            top.className = 'expense-top';
+
+            const iName = document.createElement('input');
+            iName.className = 'inline-edit';
+            iName.style.fontSize = '14px';
+            iName.value = item.name;
+            iName.addEventListener('change', (e) => {
+              item.name = e.target.value.trim() || 'Despesa';
+              saveState();
+              renderHome();
+            });
+
+            const iNum = document.createElement('input');
+            iNum.type = 'number';
+            iNum.min = 0;
+            iNum.step = 5;
+            iNum.className = 'expense-num';
+            iNum.value = item.value;
+
+            const delItem = document.createElement('button');
+            delItem.type = 'button';
+            delItem.className = 'btn-danger';
+            delItem.textContent = '✕';
+            delItem.addEventListener('click', () => {
+              cat.items.splice(iIdx, 1);
+              saveState();
+              renderAll();
+            });
+
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.min = 0;
+            slider.max = Math.max(400, Number(item.value) * 2);
+            slider.step = 5;
+            slider.value = item.value;
+
+            iNum.addEventListener('input', (e) => {
+              item.value = Math.max(0, Number(e.target.value || 0));
+              slider.value = item.value;
+              saveState();
+              updateBudgetSummaryOnly();
+            });
+            slider.addEventListener('input', (e) => {
+              item.value = Number(e.target.value || 0);
+              iNum.value = item.value;
+              saveState();
+              updateBudgetSummaryOnly();
+            });
+
+            top.append(iName, iNum, delItem);
+            row.append(top, slider);
+            card.appendChild(row);
+          });
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn-soft';
+          addBtn.style.marginTop = '8px';
+          addBtn.style.width = '100%';
+          addBtn.textContent = '+ Adicionar despesa';
+          addBtn.addEventListener('click', () => {
+            cat.items.push({ id: 'i-' + Date.now(), name: 'Nova despesa', value: 0 });
+            saveState();
+            renderAll();
+          });
+          card.appendChild(addBtn);
+          wrap.appendChild(card);
+        });
+      }
+
+      function updateBudgetSummaryOnly() {
+        const t = getTotals();
+        $('budget-total').textContent = eur(t.total);
+        $('budget-left').textContent = eur(t.left);
+        $('budget-left').style.color = t.left >= 0 ? 'var(--green)' : 'var(--red)';
+        const pct = t.income > 0 ? Math.min(100, (t.total / t.income) * 100) : 0;
+        $('budget-bar').style.width = pct + '%';
+        $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
+        $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
+        renderHome();
+      }
+
+      $('income-input').addEventListener('input', (e) => {
+        state.budget.income = Math.max(0, Number(e.target.value || 0));
+        saveState();
+        updateBudgetSummaryOnly();
+      });
+      $('add-category-btn').addEventListener('click', () => {
+        state.budget.categories.push({ id: 'cat-' + Date.now(), name: 'Nova Categoria', items: [{ id: 'i-' + Date.now(), name: 'Despesa', value: 0 }] });
+        saveState();
+        renderAll();
+      });
+      $('reset-budget-btn').addEventListener('click', () => {
+        state.budget = JSON.parse(JSON.stringify(defaultBudget));
+        saveState();
+        renderAll();
+        toast('Orçamento restaurado');
+      });
+
+      // RENDER STORES
+      function renderStores() {
+        const list = $('stores-list');
+        list.innerHTML = '';
+        state.stores.forEach((st, idx) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="row" style="margin-bottom:6px;">
+              <strong>${st.name}</strong>
+              <span class="pill">${st.category || 'Loja'}</span>
+            </div>
+            <p class="muted" style="margin:4px 0 10px;">${st.tip || 'Sem dica adicionada.'}</p>
+            <div class="row wrap">
+              <div style="display:flex; gap:6px;">
+                ${st.link ? `<a href="${st.link}" target="_blank" rel="noopener" class="btn-soft" style="text-decoration:none;">Abrir site</a>` : ''}
+                <button type="button" class="btn-soft" data-feature="${idx}">Destacar no Início</button>
+              </div>
+              <button type="button" class="btn-danger" data-del-store="${idx}">Apagar</button>
+            </div>
+          `;
+          card.querySelector('[data-feature]').addEventListener('click', () => {
+            tipIndex = idx;
+            saveState();
+            toast(`${st.name} em destaque no Início`);
+          });
+          card.querySelector('[data-del-store]').addEventListener('click', () => {
+            state.stores.splice(idx, 1);
+            saveState();
+            renderAll();
+          });
+          list.appendChild(card);
+        });
+      }
+
+      $('add-store-btn').addEventListener('click', () => {
+        const name = $('store-name').value.trim();
+        if (!name) return toast('Indique o nome da loja');
+        state.stores.unshift({
+          id: 's-' + Date.now(),
+          name,
+          category: $('store-cat').value.trim() || 'Favorita',
+          tip: $('store-tip').value.trim(),
+          link: $('store-link').value.trim()
+        });
+        $('store-name').value = '';
+        $('store-cat').value = '';
+        $('store-tip').value = '';
+        $('store-link').value = '';
+        saveState();
+        renderAll();
+        toast('Loja adicionada');
+      });
+      $('reset-stores-btn').addEventListener('click', () => {
+        state.stores = JSON.parse(JSON.stringify(defaultStores));
+        saveState();
+        renderAll();
+        toast('Guia de lojas restaurado');
+      });
+
+      // WARDROBE & WISHLIST
+      function readPhotoFile(callback) {
+        const inp = $('item-photo');
+        const file = inp.files && inp.files[0];
+        if (!file) return callback('');
+        const reader = new FileReader();
+        reader.onload = () => callback(reader.result);
+        reader.readAsDataURL(file);
+      }
+
+      function addPiece(targetList) {
+        const name = $('item-name').value.trim();
+        if (!name) return toast('Escreva o nome da peça');
+        const store = $('item-store').value.trim() || 'Loja';
+        const price = Number($('item-price').value || 0);
+        readPhotoFile((photo) => {
+          state[targetList].unshift({
+            id: 'p-' + Date.now(),
+            name, store, price, photo,
+            createdAt: Date.now()
+          });
+          $('item-name').value = '';
+          $('item-store').value = '';
+          $('item-price').value = '';
+          $('item-photo').value = '';
+          saveState();
+          renderAll();
+          toast(targetList === 'wardrobe' ? 'Peça guardada no armário' : 'Adicionada à Wishlist 72h');
+        });
+      }
+      $('add-wardrobe-btn').addEventListener('click', () => addPiece('wardrobe'));
+      $('add-wishlist-btn').addEventListener('click', () => addPiece('wishlist'));
+
+      function renderWardrobe() {
+        $('wardrobe-count').textContent = `${state.wardrobe.length} peças`;
+        const wrap = $('wardrobe-list');
+        wrap.innerHTML = '';
+        if (state.wardrobe.length === 0) {
+          wrap.innerHTML = '<div class="card muted" style="grid-column:1/-1; text-align:center;">Ainda não tem peças guardadas. Adicione uma foto ou inspiração acima!</div>';
+          return;
+        }
+        state.wardrobe.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            ${p.photo ? `<img class="item-img" src="${p.photo}" alt="${p.name}" />` : `<div class="item-img">👗</div>`}
+            <div class="item-body">
+              <strong style="font-size:14px;">${p.name}</strong>
+              <span class="muted">${p.store} • ${eur(p.price)}</span>
+              <div class="item-actions">
+                <button type="button" class="btn-soft" style="flex:1; padding:6px;" data-buy="${idx}">Comprei</button>
+                <button type="button" class="btn-danger" data-del="${idx}">✕</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('[data-buy]').addEventListener('click', () => {
+            state.expenses.unshift({ id: 'e-' + Date.now(), desc: `${p.name} (${p.store})`, amount: p.price });
+            saveState();
+            renderAll();
+            toast('Registada nos Gastos do mês!');
+          });
+          card.querySelector('[data-del]').addEventListener('click', () => {
+            state.wardrobe.splice(idx, 1);
+            saveState();
+            renderAll();
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      function renderWishlist() {
+        const wrap = $('wishlist-list');
+        wrap.innerHTML = '';
+        if (state.wishlist.length === 0) {
+          wrap.innerHTML = '<div class="card muted" style="text-align:center;">Nenhuma peça em pausa. Use o botão <strong>+ Wishlist 72h</strong> no Guarda-Roupa!</div>';
+          return;
+        }
+        state.wishlist.forEach((p, idx) => {
+          const elapsedH = Math.floor((Date.now() - p.createdAt) / 3600000);
+          const leftH = Math.max(0, 72 - elapsedH);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="row">
+              <div>
+                <strong>${p.name}</strong>
+                <div class="muted">${p.store} • ${eur(p.price)}</div>
+              </div>
+              <span class="pill">${leftH}h restantes</span>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn-primary" style="flex:1; padding:9px;" data-w-buy="${idx}">Comprar & abater</button>
+              <button type="button" class="btn-outline" data-w-skip="${idx}">Desistir & poupar</button>
+            </div>
+          `;
+          card.querySelector('[data-w-buy]').addEventListener('click', () => {
+            state.expenses.unshift({ id: 'e-' + Date.now(), desc: `${p.name} (${p.store})`, amount: p.price });
+            state.wardrobe.unshift(p);
+            state.wishlist.splice(idx, 1);
+            saveState();
+            renderAll();
+            toast('Peça comprada e registada nos gastos');
+          });
+          card.querySelector('[data-w-skip]').addEventListener('click', () => {
+            state.wishlist.splice(idx, 1);
+            saveState();
+            renderAll();
+            toast(`Poupou ${eur(p.price)}!`);
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      // EXPENSES & CHECKLIST
+      function renderExpenses() {
+        const list = $('expenses-list');
+        list.innerHTML = '';
+        state.expenses.forEach((e, idx) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.style.padding = '8px 0';
+          row.style.borderTop = '1px solid var(--border)';
+          row.innerHTML = `
+            <div><strong>${e.desc}</strong><div class="muted">${eur(e.amount)}</div></div>
+            <button type="button" class="btn-danger" data-del-e="${idx}">✕</button>
+          `;
+          row.querySelector('[data-del-e]').addEventListener('click', () => {
+            state.expenses.splice(idx, 1);
+            saveState();
+            renderAll();
+          });
+          list.appendChild(row);
+        });
+
+        const chkWrap = $('checklist-items');
+        chkWrap.innerHTML = '';
+        state.checklist.forEach((c) => {
+          const row = document.createElement('label');
+          row.className = 'chk-row';
+          row.innerHTML = `<input type="checkbox" ${c.checked ? 'checked' : ''} /><span style="${c.checked ? 'text-decoration:line-through; color:var(--muted);' : ''}">${c.label}</span>`;
+          row.querySelector('input').addEventListener('change', (ev) => {
+            c.checked = ev.target.checked;
+            saveState();
+            renderExpenses();
+          });
+          chkWrap.appendChild(row);
+        });
+      }
+
+      $('add-exp-btn').addEventListener('click', () => {
+        const desc = $('exp-desc').value.trim();
+        const amount = Number($('exp-amount').value || 0);
+        if (!desc || amount <= 0) return toast('Indique descrição e valor válido');
+        state.expenses.unshift({ id: 'e-' + Date.now(), desc, amount });
+        $('exp-desc').value = '';
+        $('exp-amount').value = '';
+        saveState();
+        renderAll();
+        toast('Compra registada');
+      });
+
+      // AI LOCAL ASSISTANT
+      function renderChat() {
+        const box = $('chat-box');
+        box.innerHTML = '';
+        state.chat.forEach(m => {
+          const d = document.createElement('div');
+          d.className = 'msg ' + m.from;
+          d.textContent = m.text;
+          box.appendChild(d);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function replyAI(text) {
+        const t = getTotals();
+        const q = text.toLowerCase();
+        const storesStr = state.stores.map(s => s.name).slice(0, 4).join(', ');
+        let answer = '';
+        const priceMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+        if (q.includes('quanto') && q.includes('gastar')) {
+          answer = `Este mês o seu Teto de Moda é ${eur(t.fashionCap)} e já gastou ${eur(t.fashionSpent)}. Ainda tem ${eur(t.fashionLeft)} livres para roupa (a sua sobra total do mês é ${eur(t.left)}).`;
+        } else if (priceMatch && (q.includes('comprar') || q.includes('vale') || q.includes('peça'))) {
+          const price = Number(priceMatch[1].replace(',', '.'));
+          if (price <= t.fashionLeft) {
+            answer = `Cabe no seu Teto de Moda! Ainda lhe sobrariam ${eur(t.fashionLeft - price)} este mês. Mesmo assim, se for compra por impulso, coloque na Wishlist 72h antes.`;
+          } else {
+            answer = `Atenção: ${eur(price)} ultrapassa o que resta do seu Teto de Moda (${eur(t.fashionLeft)}). Recomendo esperar saldos, procurar semelhante na Vinted ou colocar na Wishlist 72h.`;
+          }
+        } else if (q.includes('loja') || q.includes('dica')) {
+          const st = state.stores[Math.floor(Math.random() * state.stores.length)];
+          answer = st ? `Para ${st.name} (${st.category}): ${st.tip || 'foco em peças versáteis!'}` : 'Adicione as suas lojas favoritas no Guia de Lojas.';
+        } else {
+          answer = `Com base no seu orçamento atual (sobra de ${eur(t.left)}, teto moda livre: ${eur(t.fashionLeft)}) e lojas (${storesStr || 'sem lojas'}), sugiro priorizar básicos que combinem com pelo menos 3 looks que já tem.`;
+        }
+        state.chat.push({ from: 'user', text });
+        state.chat.push({ from: 'bot', text: answer });
+        saveState();
+        renderChat();
+      }
+
+      $('chat-send-btn').addEventListener('click', () => {
+        const val = $('chat-input').value.trim();
+        if (!val) return;
+        $('chat-input').value = '';
+        replyAI(val);
+      });
+      $('chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') $('chat-send-btn').click();
+      });
+      document.querySelectorAll('.quick-prompt').forEach(b => {
+        b.addEventListener('click', () => replyAI(b.dataset.q));
+      });
+
+      // BACKUP EXPORT
+      $('export-backup-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'meu-look-meu-bolso-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Backup exportado!');
+      });
+
+      function renderAll() {
+        renderHome();
+        renderBudget();
+        renderStores();
+        renderWardrobe();
+        renderWishlist();
+        renderExpenses();
+        renderChat();
+      }
+
+      // INIT
+      if (state.user) {
+        showApp();
+      } else {
+        showAuth();
+      }
+    })();
+  </script>
+</body>
+</html>
