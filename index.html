@@ -1253,6 +1253,26 @@
         ]
       };
 
+      // Dados guardados por versões antigas podem não ter todos os campos
+      // (ex.: telemóvel com dados de antes do Histórico). Completa o que faltar.
+      (function normalizeState() {
+        if (!state.budget || typeof state.budget !== 'object') state.budget = JSON.parse(JSON.stringify(defaultBudget));
+        if (!Array.isArray(state.budget.categories)) state.budget.categories = [];
+        state.budget.categories.forEach((cat, ci) => {
+          if (!cat.id) cat.id = 'cat-fix-' + ci;
+          if (!Array.isArray(cat.items)) cat.items = [];
+          cat.items.forEach((it, ii) => {
+            if (!it.id) it.id = 'i-fix-' + ci + '-' + ii;
+            it.value = Number(String(it.value ?? 0).replace(',', '.')) || 0;
+          });
+        });
+        state.budget.income = Number(String(state.budget.income ?? 0).replace(',', '.')) || 0;
+        ['stores', 'wardrobe', 'wishlist', 'expenses', 'history', 'chat'].forEach(k => {
+          if (!Array.isArray(state[k])) state[k] = [];
+        });
+        if (!Array.isArray(state.checklist)) state.checklist = JSON.parse(JSON.stringify(defaultChecklist));
+      })();
+
       let tipIndex = 0;
       let authMode = 'login';
       let currentPage = 'home';
@@ -2485,15 +2505,11 @@
 
       // Hook into renderAll & replyAI next-month awareness
       function renderAll() {
-        renderHome();
-        renderBudget();
-        renderStores();
-        renderWardrobe();
-        renderWishlist();
-        renderExpenses();
-        renderHistory();
-        renderForecast();
-        renderChat();
+        // Cada ecrã é desenhado à parte: um erro num deles não deixa os outros a zero
+        [renderHome, renderBudget, renderStores, renderWardrobe, renderWishlist,
+         renderExpenses, renderHistory, renderForecast, renderChat].forEach(fn => {
+          try { fn(); } catch (err) { console.error('Erro em ' + fn.name + ':', err); }
+        });
       }
 
       // Defensive cleanup for any platform badge injected outside #app-shell
