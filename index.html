@@ -688,6 +688,8 @@
         <button type="button" class="nav-item" data-page="wardrobe">👗 Guarda-Roupa</button>
         <button type="button" class="nav-item" data-page="wishlist">⏳ Wishlist 72h</button>
         <button type="button" class="nav-item" data-page="expenses">🧾 Gastos & Checklist</button>
+        <button type="button" class="nav-item" data-page="history">📅 Histórico Mensal</button>
+        <button type="button" class="nav-item" data-page="forecast">🔮 Próximo Mês</button>
         <button type="button" class="nav-item" data-page="ai">✦ Consultora IA</button>
       </nav>
 
@@ -878,6 +880,123 @@
         <div class="card">
           <h3 style="margin:0 0 6px; font-size:16px;">Checklist Mensal</h3>
           <div id="checklist-items"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY PAGE -->
+      <section id="page-history" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Histórico Mensal</h2>
+          <button type="button" id="save-month-btn" class="btn-primary" style="width:auto; padding:9px 14px; font-size:13px;">Guardar mês atual</button>
+        </div>
+
+        <div class="card" style="padding:14px;">
+          <div class="row wrap" style="gap:8px; margin-bottom:10px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="history-range-btns">
+              <button type="button" class="btn-soft active" data-range="3" style="padding:6px 10px; font-size:12px;">3 meses</button>
+              <button type="button" class="btn-outline" data-range="6" style="padding:6px 10px; font-size:12px;">6 meses</button>
+              <button type="button" class="btn-outline" data-range="12" style="padding:6px 10px; font-size:12px;">Este ano</button>
+              <button type="button" class="btn-outline" data-range="all" style="padding:6px 10px; font-size:12px;">Tudo</button>
+            </div>
+            <select id="history-month-select" style="width:auto; min-width:165px; padding:7px 10px; font-size:13px;"></select>
+          </div>
+          <div class="row" style="font-size:12px;">
+            <span id="history-month-label" class="muted">Mês ativo</span>
+            <span id="history-selected-badge" class="pill">Raio-X do mês</span>
+          </div>
+        </div>
+
+        <div class="quick-grid" style="margin-bottom:14px;">
+          <div class="card" style="margin:0; padding:14px;">
+            <div class="muted" style="font-size:11px; text-transform:uppercase; font-weight:700;">Total Gasto</div>
+            <div id="hist-kpi-spent" style="font-size:20px; font-weight:700; margin-top:4px;">0,00 €</div>
+            <div id="hist-kpi-avg" class="muted" style="font-size:11px;">Média: 0,00 €/mês</div>
+          </div>
+          <div class="card" style="margin:0; padding:14px;">
+            <div class="muted" style="font-size:11px; text-transform:uppercase; font-weight:700;">Sobra Acumulada</div>
+            <div id="hist-kpi-saved" style="font-size:20px; font-weight:700; color:var(--green); margin-top:4px;">0,00 €</div>
+            <div id="hist-kpi-rate" class="muted" style="font-size:11px;">Taxa média: 0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <strong>Evolução por Período</strong>
+            <span class="muted" style="font-size:12px;">Gastos vs. Sobra</span>
+          </div>
+          <div id="history-chart" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:10px;">
+            <strong>Gastos por Categoria</strong>
+            <span id="history-cat-month" class="muted" style="font-size:12px;">Mês selecionado</span>
+          </div>
+          <div class="row wrap" style="gap:16px; align-items:center;">
+            <div id="history-donut" style="width:128px; height:128px; border-radius:999px; position:relative; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--card-soft);">
+              <div style="width:78px; height:78px; border-radius:999px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+                <span class="muted" style="font-size:10px;">Total</span>
+                <strong id="history-donut-total" style="font-size:12px;">0 €</strong>
+              </div>
+            </div>
+            <div id="history-cat-legend" style="flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px;"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px;">
+          <div class="row" style="margin-bottom:8px;">
+            <strong>Tabela de Meses</strong>
+            <span class="muted" style="font-size:12px;">Toque para inspecionar</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left;">
+                  <th style="padding:6px 4px;">Mês</th>
+                  <th style="padding:6px 4px;">Moda</th>
+                  <th style="padding:6px 4px;">Total</th>
+                  <th style="padding:6px 4px;">Sobra</th>
+                  <th style="padding:6px 4px;"></th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="history-list" class="hidden"></div>
+      </section>
+
+      <!-- NEXT MONTH FORECAST PAGE -->
+      <section id="page-forecast" class="page hidden">
+        <div class="section-head">
+          <h2 class="serif">Previsão Próximo Mês</h2>
+          <span class="pill">Contas Fixas</span>
+        </div>
+        <div class="hero-card" style="background:linear-gradient(135deg,#2C221E 0%,#46342C 100%);">
+          <div class="hero-kicker">Sobra prevista para o próximo mês</div>
+          <div id="forecast-left" class="hero-value serif">0,00 €</div>
+          <div id="forecast-sub" class="hero-sub">Baseado no salário e contas fixas</div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-kicker">Contas Fixas (Casa + Dia a Dia)</div>
+              <div id="forecast-fixed" style="font-size:18px; font-weight:700; margin-top:2px;">0,00 €</div>
+            </div>
+            <div>
+              <div class="hero-kicker">Margem Extra / Compras</div>
+              <div id="forecast-extra" style="font-size:18px; font-weight:700; margin-top:2px;">0,00 €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px; font-size:16px;">Simular compras no próximo mês</h3>
+          <div class="field"><input id="sim-items-input" type="text" placeholder="Ex.: 2 blusas, 1 calça, ténis" /></div>
+          <div class="row">
+            <div class="field" style="flex:1; margin:0;"><input id="sim-amount-input" type="number" step="5" min="0" placeholder="Total estimado (€)" /></div>
+            <button type="button" id="sim-check-btn" class="btn-primary" style="width:auto; padding:11px 16px;">Avaliar com IA</button>
+          </div>
+          <div id="forecast-sim-result" class="muted" style="margin-top:12px; line-height:1.5;"></div>
         </div>
       </section>
 
@@ -1103,6 +1222,7 @@
         wishlist: [],
         expenses: [],
         checklist: JSON.parse(JSON.stringify(defaultChecklist)),
+        history: [],
         chat: [
           { from: 'bot', text: 'Olá! Sou a sua Consultora de Estilo & Bolso. Pergunte-me quanto pode gastar este mês ou se vale a pena comprar uma peça!' }
         ]
@@ -1932,6 +2052,16 @@
           if (preferredStores.length > 0) {
             recLinks = preferredStores.slice(0, 3).map(s => ({ label: s.name, url: getStoreSearchUrl(s, kw || '') }));
           }
+        } else if (q.includes('próximo mês') || q.includes('proximo mes') || q.includes('mês que vem')) {
+          const f = getNextMonthForecast();
+          if (priceMatch) {
+            const amt = Number(priceMatch[1].replace(',', '.'));
+            answer = amt <= f.safeExtra
+              ? `No próximo mês, após contas fixas (${eur(f.fixedCosts)}), terá ${eur(f.baseLeft)} de sobra. ${eur(amt)} cabe bem na sua margem extra (${eur(f.safeExtra)}).`
+              : `Atenção: para o próximo mês, a sobra após contas fixas é ${eur(f.baseLeft)}. ${eur(amt)} pode apertar a poupança — recomendo dividir ou priorizar o essencial.`;
+          } else {
+            answer = `Previsão do próximo mês: salário ${eur(f.income)}, contas fixas ${eur(f.fixedCosts)}, sobra prevista ${eur(f.baseLeft)} (margem extra confortável: ${eur(f.safeExtra)}).`;
+          }
         } else {
           const storesStr = preferredStores.map(s => s.name).slice(0, 4).join(', ');
           answer = `Com base no seu orçamento atual (sobra de ${eur(t.left)}, teto moda livre: ${eur(t.fashionLeft)}) e lojas preferidas (${storesStr || 'sem lojas'}), sugiro priorizar básicos que combinem com pelo menos 3 looks que já tem.`;
@@ -1968,6 +2098,259 @@
         toast('Backup exportado!');
       });
 
+      // MONTHLY HISTORY DASHBOARD (PERIOD + CATEGORY BREAKDOWN)
+      let historyRange = '3';
+      let selectedHistoryId = null;
+
+      function getMonthKey(dateObj) {
+        const d = dateObj || new Date();
+        return d.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+      }
+
+      function getCategoryBreakdownSnapshot() {
+        const t = getTotals();
+        const cats = state.budget.categories.map((cat, idx) => {
+          let sum = cat.items.reduce((acc, it) => acc + Number(it.value || 0), 0);
+          if (idx === state.budget.categories.length - 1 && t.extraFashion > 0) {
+            sum += t.extraFashion;
+          }
+          return { name: cat.name, value: sum };
+        });
+        return cats;
+      }
+
+      function saveCurrentMonthSnapshot() {
+        const t = getTotals();
+        const label = getMonthKey(new Date());
+        const existingIdx = state.history.findIndex(h => h.label === label);
+        const snap = {
+          id: existingIdx >= 0 ? state.history[existingIdx].id : ('m-' + Date.now()),
+          label,
+          income: t.income,
+          totalSpent: t.total,
+          fashionSpent: t.fashionSpent,
+          left: t.left,
+          categories: getCategoryBreakdownSnapshot(),
+          savedAt: new Date().toISOString()
+        };
+        if (existingIdx >= 0) state.history[existingIdx] = snap;
+        else state.history.unshift(snap);
+        selectedHistoryId = snap.id;
+        saveState();
+        renderHistory();
+        toast(`Orçamento de ${label} guardado no painel!`);
+      }
+
+      function renderHistory() {
+        const labelEl = $('history-month-label');
+        if (labelEl) labelEl.textContent = 'Atual: ' + getMonthKey(new Date());
+
+        const chart = $('history-chart');
+        const tbody = $('history-table-body');
+        const sel = $('history-month-select');
+        const donut = $('history-donut');
+        const legend = $('history-cat-legend');
+        if (!chart || !tbody || !sel || !donut || !legend) return;
+
+        const t = getTotals();
+        const currentSnap = {
+          id: 'current',
+          label: getMonthKey(new Date()) + ' (em curso)',
+          income: t.income,
+          totalSpent: t.total,
+          fashionSpent: t.fashionSpent,
+          left: t.left,
+          categories: getCategoryBreakdownSnapshot(),
+          isCurrent: true
+        };
+
+        const baseSeries = state.history.length > 0 ? state.history : [currentSnap];
+        const limit = historyRange === 'all' ? baseSeries.length : Number(historyRange);
+        const series = baseSeries.slice(0, limit);
+
+        // Populate month selector
+        if (!selectedHistoryId || !series.some(s => s.id === selectedHistoryId)) {
+          selectedHistoryId = series[0].id;
+        }
+        sel.innerHTML = series.map(s => `<option value="${s.id}" ${s.id === selectedHistoryId ? 'selected' : ''}>${s.label}</option>`).join('');
+        sel.onchange = () => { selectedHistoryId = sel.value; renderHistory(); };
+
+        // KPIs for period
+        const count = series.length || 1;
+        const totalSpentPeriod = series.reduce((a, b) => a + Number(b.totalSpent || 0), 0);
+        const totalLeftPeriod = series.reduce((a, b) => a + Number(b.left || 0), 0);
+        const totalIncomePeriod = series.reduce((a, b) => a + Number(b.income || 0), 0);
+        const avgRate = totalIncomePeriod > 0 ? Math.max(0, (totalLeftPeriod / totalIncomePeriod) * 100) : 0;
+
+        if ($('hist-kpi-spent')) $('hist-kpi-spent').textContent = eur(totalSpentPeriod);
+        if ($('hist-kpi-avg')) $('hist-kpi-avg').textContent = `Média: ${eur(totalSpentPeriod / count)}/mês`;
+        if ($('hist-kpi-saved')) {
+          $('hist-kpi-saved').textContent = eur(totalLeftPeriod);
+          $('hist-kpi-saved').style.color = totalLeftPeriod >= 0 ? 'var(--green)' : 'var(--red)';
+        }
+        if ($('hist-kpi-rate')) $('hist-kpi-rate').textContent = `Taxa média: ${avgRate.toFixed(1).replace('.', ',')}%`;
+
+        // Period bar chart
+        const maxVal = Math.max(100, ...series.map(s => Math.max(Number(s.income || 0), Number(s.totalSpent || 0))));
+        chart.innerHTML = series.map(s => {
+          const spentPct = Math.min(100, ((s.totalSpent || 0) / maxVal) * 100);
+          const leftPct = Math.min(100, (Math.max(0, s.left || 0) / maxVal) * 100);
+          const active = s.id === selectedHistoryId;
+          return `
+            <div data-pick-h="${s.id}" style="cursor:pointer; border:1px solid ${active ? 'var(--primary)' : 'var(--border)'}; border-radius:12px; padding:10px; background:${active ? '#FFFDFB' : '#FAF6F1'};">
+              <div class="row" style="margin-bottom:6px;">
+                <strong style="font-size:13px; text-transform:capitalize;">${s.label}</strong>
+                <span class="muted" style="font-size:12px;">Gasto: ${eur(s.totalSpent)} • Sobra: ${eur(s.left)}</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <div style="height:8px; border-radius:999px; background:var(--card-soft); overflow:hidden;">
+                  <div style="width:${spentPct}%; height:100%; background:var(--primary);"></div>
+                </div>
+                <div style="height:8px; border-radius:999px; background:var(--card-soft); overflow:hidden;">
+                  <div style="width:${leftPct}%; height:100%; background:var(--green);"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        chart.querySelectorAll('[data-pick-h]').forEach(el => {
+          el.addEventListener('click', () => {
+            selectedHistoryId = el.dataset.pickH;
+            renderHistory();
+          });
+        });
+
+        // Category donut for selected month
+        const activeMonth = series.find(s => s.id === selectedHistoryId) || series[0];
+        const cats = (activeMonth.categories && activeMonth.categories.length > 0)
+          ? activeMonth.categories
+          : getCategoryBreakdownSnapshot();
+        const catTotal = Math.max(1, cats.reduce((a, c) => a + Number(c.value || 0), 0));
+        const palette = ['#C46A4E', '#3A7D5C', '#B89763', '#6B5B95', '#4A7C9B'];
+
+        let accDeg = 0;
+        const stops = cats.map((c, i) => {
+          const deg = (Number(c.value || 0) / catTotal) * 360;
+          const start = accDeg;
+          accDeg += deg;
+          return `${palette[i % palette.length]} ${start.toFixed(1)}deg ${accDeg.toFixed(1)}deg`;
+        });
+        donut.style.background = `conic-gradient(${stops.join(', ') || 'var(--card-soft) 0deg 360deg'})`;
+        if ($('history-donut-total')) $('history-donut-total').textContent = eur(activeMonth.totalSpent);
+        if ($('history-cat-month')) $('history-cat-month').textContent = activeMonth.label;
+
+        legend.innerHTML = cats.map((c, i) => {
+          const pct = ((Number(c.value || 0) / catTotal) * 100).toFixed(0);
+          return `
+            <div class="row" style="font-size:12px;">
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span style="width:10px; height:10px; border-radius:999px; background:${palette[i % palette.length]}; display:inline-block;"></span>
+                <strong>${c.name}</strong>
+              </span>
+              <span class="muted">${eur(c.value)} (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+
+        // Table
+        tbody.innerHTML = series.map((s) => {
+          const isReal = !s.isCurrent;
+          const realIdx = state.history.findIndex(h => h.id === s.id);
+          return `
+            <tr data-row-h="${s.id}" style="border-top:1px solid var(--border); cursor:pointer; background:${s.id === selectedHistoryId ? 'var(--card-soft)' : 'transparent'};">
+              <td style="padding:8px 4px; text-transform:capitalize;"><strong>${s.label}</strong></td>
+              <td style="padding:8px 4px;">${eur(s.fashionSpent)}</td>
+              <td style="padding:8px 4px;">${eur(s.totalSpent)}</td>
+              <td style="padding:8px 4px; font-weight:700; color:${(s.left || 0) >= 0 ? 'var(--green)' : 'var(--red)'};">${eur(s.left)}</td>
+              <td style="padding:8px 4px; text-align:right;">${isReal && realIdx >= 0 ? `<button type="button" class="btn-danger" data-del-h="${realIdx}">✕</button>` : ''}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-row-h]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectedHistoryId = tr.dataset.rowH;
+            renderHistory();
+          });
+        });
+        tbody.querySelectorAll('[data-del-h]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            state.history.splice(Number(btn.dataset.delH), 1);
+            saveState();
+            renderHistory();
+          });
+        });
+      }
+
+      document.querySelectorAll('#history-range-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          historyRange = btn.dataset.range;
+          document.querySelectorAll('#history-range-btns button').forEach(b => {
+            b.className = b === btn ? 'btn-soft active' : 'btn-outline';
+            b.style.padding = '6px 10px';
+            b.style.fontSize = '12px';
+          });
+          renderHistory();
+        });
+      });
+
+      if ($('save-month-btn')) {
+        $('save-month-btn').addEventListener('click', saveCurrentMonthSnapshot);
+      }
+
+      function getNextMonthForecast() {
+        const income = Number(state.budget.income || 0);
+        let fixedCosts = 0;
+        let plannedFashion = 0;
+        state.budget.categories.forEach((cat, idx) => {
+          cat.items.forEach(item => {
+            const val = Number(item.value || 0);
+            if (item.isFashion || /roupa|moda/i.test(item.name)) {
+              plannedFashion += val;
+            } else if (idx === 0 || /renda|casa|água|luz|gás|internet|supermercado|transporte/i.test(item.name)) {
+              fixedCosts += val;
+            }
+          });
+        });
+        const baseLeft = income - fixedCosts;
+        const safeExtra = Math.max(0, baseLeft - plannedFashion);
+        return { income, fixedCosts, plannedFashion, baseLeft, safeExtra };
+      }
+
+      function renderForecast() {
+        const f = getNextMonthForecast();
+        if ($('forecast-left')) $('forecast-left').textContent = eur(f.baseLeft);
+        if ($('forecast-sub')) $('forecast-sub').textContent = `Salário ${eur(f.income)} menos contas fixas ${eur(f.fixedCosts)}`;
+        if ($('forecast-fixed')) $('forecast-fixed').textContent = eur(f.fixedCosts);
+        if ($('forecast-extra')) $('forecast-extra').textContent = eur(f.safeExtra);
+      }
+
+      if ($('sim-check-btn')) {
+        $('sim-check-btn').addEventListener('click', () => {
+          const itemsDesc = ($('sim-items-input').value || '').trim() || 'compras planeadas';
+          const amount = Number($('sim-amount-input').value || 0);
+          const f = getNextMonthForecast();
+          let verdict = '';
+          if (amount <= 0) {
+            verdict = `Com o seu salário fixo (${eur(f.income)}) e contas fixas (${eur(f.fixedCosts)}), terá ${eur(f.baseLeft)} livres antes de extras (margem confortável sugerida: ${eur(f.safeExtra)}).`;
+          } else if (amount <= f.safeExtra) {
+            verdict = `✅ Dá para comprar "${itemsDesc}" (${eur(amount)}) no próximo mês sem comprometer a casa nem a poupança. Ainda sobrariam ${eur(f.baseLeft - amount)}.`;
+          } else if (amount <= f.baseLeft) {
+            verdict = `⚠️ Cabe na sobra bruta (${eur(f.baseLeft)}), mas aperta a poupança. Sugiro priorizar 1 ou 2 itens essenciais ou procurar na Vinted.`;
+          } else {
+            verdict = `❌ Não recomendado para o próximo mês: ${eur(amount)} ultrapassa a sobra prevista após contas fixas (${eur(f.baseLeft)}).`;
+          }
+          if ($('forecast-sim-result')) $('forecast-sim-result').textContent = verdict;
+          state.chat.push({ from: 'user', text: `Próximo mês: quero comprar ${itemsDesc} (${eur(amount)})` });
+          state.chat.push({ from: 'bot', text: verdict });
+          saveState();
+          renderChat();
+        });
+      }
+
+      // Hook into renderAll & replyAI next-month awareness
       function renderAll() {
         renderHome();
         renderBudget();
@@ -1975,6 +2358,8 @@
         renderWardrobe();
         renderWishlist();
         renderExpenses();
+        renderHistory();
+        renderForecast();
         renderChat();
       }
 
