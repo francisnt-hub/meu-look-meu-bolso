@@ -205,7 +205,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 78px;
+      padding-bottom: 112px;
     }
     .topbar {
       position: sticky;
@@ -495,12 +495,12 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 25;
+      z-index: 9999;
       background: rgba(255, 253, 251, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .bnav-btn {
@@ -521,7 +521,7 @@
     #toast {
       position: fixed;
       left: 50%;
-      bottom: 86px;
+      bottom: 120px;
       transform: translateX(-50%);
       background: #2C221E;
       color: #fff;
@@ -550,7 +550,70 @@
       accent-color: var(--primary);
       flex-shrink: 0;
     }
+    /* Hide platform-injected footer/floating badges when possible */
+    [class*="netlify-badge"],
+    [id*="netlify-badge"],
+    a[href*="netlify.com/?utm_campaign=badge"],
+    a[href*="app.netlify.com/drop"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .ai-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ai-rec-card {
+      background: #FFFDFB;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ai-rec-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--card-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--muted);
+    }
+    .ai-rec-body {
+      padding: 7px 8px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ai-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ai-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card-soft);
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 </head>
 <body>
 
@@ -718,6 +781,7 @@
             <span id="budget-rate">Poupança: 0%</span>
             <span id="budget-fashion-cap">Teto Moda: 40 €</span>
           </div>
+          <div id="budget-expenses-note" class="muted" style="font-size:12px; margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"></div>
         </div>
 
         <div id="budget-categories"></div>
@@ -733,8 +797,12 @@
 
         <div class="card">
           <h3 style="margin:0 0 10px; font-size:16px;">Adicionar nova loja</h3>
-          <div class="field"><input id="store-name" type="text" placeholder="Nome da loja (ex.: Pull&Bear)" /></div>
-          <div class="field"><input id="store-cat" type="text" placeholder="Foco (ex.: Básicos, Festas, Promoções)" /></div>
+          <div class="field">
+            <input id="store-name" type="text" list="known-stores-datalist" placeholder="Nome da loja (ex.: Puma, Nike, Zara, Tezenis...)" />
+            <datalist id="known-stores-datalist"></datalist>
+            <div id="store-auto-hint" class="muted" style="font-size:11px; margin-top:4px;">Ao escrever uma loja conhecida em Portugal, o foco, a dica e o site preenchem-se sozinhos.</div>
+          </div>
+          <div class="field"><input id="store-cat" type="text" placeholder="Foco (ex.: Básicos, Festas, Desporto)" /></div>
           <div class="field"><textarea id="store-tip" rows="2" placeholder="A sua dica pessoal ou estratégia para esta loja"></textarea></div>
           <div class="field"><input id="store-link" type="url" placeholder="Link opcional (https://...)" /></div>
           <button type="button" id="add-store-btn" class="btn-primary">+ Guardar Loja</button>
@@ -758,8 +826,19 @@
             <div class="field" style="width:110px;"><input id="item-price" type="number" step="0.5" min="0" placeholder="€" /></div>
           </div>
           <div class="field">
-            <label for="item-photo">Foto (opcional)</label>
-            <input id="item-photo" type="file" accept="image/*" />
+            <label for="item-photo">Foto da peça ou etiqueta (opcional)</label>
+            <div class="row" style="gap:8px; margin-bottom:6px;">
+              <label for="item-camera" class="btn-soft" style="flex:1; text-align:center; padding:10px 12px; cursor:pointer; display:inline-block;">
+                📷 Tirar Foto / Ler Etiqueta
+              </label>
+              <label for="item-photo" class="btn-outline" style="flex:1; text-align:center; padding:10px 12px; cursor:pointer; display:inline-block;">
+                🖼️ Galeria / Ficheiro
+              </label>
+            </div>
+            <input id="item-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="item-photo" type="file" accept="image/*" class="hidden" />
+            <div id="ocr-status" class="muted" style="font-size:12px; margin-top:4px;"></div>
+            <img id="item-photo-preview" class="hidden" alt="Pré-visualização" style="width:100%; max-height:180px; object-fit:cover; border-radius:12px; margin-top:8px; border:1px solid var(--border);" />
           </div>
           <div class="row">
             <button type="button" id="add-wardrobe-btn" class="btn-primary" style="flex:1;">Guardar no Armário</button>
@@ -826,6 +905,7 @@
     <nav class="bottom-nav" aria-label="Navegação rápida">
       <button type="button" class="bnav-btn" data-page="home"><span class="ico">🏠</span>Início</button>
       <button type="button" class="bnav-btn" data-page="budget"><span class="ico">💶</span>Orçamento</button>
+      <button type="button" class="bnav-btn" data-page="expenses"><span class="ico">🧾</span>Gastos</button>
       <button type="button" class="bnav-btn" data-page="stores"><span class="ico">🛍️</span>Lojas</button>
       <button type="button" class="bnav-btn" data-page="wardrobe"><span class="ico">👗</span>Armário</button>
       <button type="button" class="bnav-btn" data-page="ai"><span class="ico">✦</span>Amiga IA</button>
@@ -891,6 +971,122 @@
         { id: 's-5', name: 'Shein / Temu', category: 'Anti-impulso', tip: 'Aplique a regra das 72h no carrinho antes de pagar qualquer encomenda.', link: '', featured: false }
       ];
 
+
+      const KNOWN_STORES = [
+        // Grupo Inditex
+        { name: 'Zara', aliases: ['zara'], category: 'Básicos & cápsula', tip: 'Espere pelos saldos para blazers, casacos e peças estruturadas de boa qualidade.', link: 'https://www.zara.com/pt/' },
+        { name: 'Pull&Bear', aliases: ['pull&bear', 'pull and bear', 'pull bear', 'pull'], category: 'Casual & jovem', tip: 'Boa para ganga, hoodies, t-shirts básicas e calçado do dia a dia.', link: 'https://www.pullandbear.com/pt/' },
+        { name: 'Stradivarius', aliases: ['stradivarius', 'stradi'], category: 'Tendências & casual', tip: 'Excelente para calças, básicos modernos e peças fáceis de combinar no armário.', link: 'https://www.stradivarius.com/pt/' },
+        { name: 'Bershka', aliases: ['bershka'], category: 'Jovem & streetwear', tip: 'Ideal para looks descontraídos e tendências sazonais; evite compras por impulso.', link: 'https://www.bershka.com/pt/' },
+        { name: 'Massimo Dutti', aliases: ['massimo dutti', 'massimo'], category: 'Clássico & elegante', tip: 'Aposte nos saldos para casacos de lã, camisas e malhas duráveis.', link: 'https://www.massimodutti.com/pt/' },
+        { name: 'Oysho', aliases: ['oysho'], category: 'Homewear & desporto', tip: 'Referência para pijamas, roupa confortável e activewear neutro.', link: 'https://www.oysho.com/pt/' },
+        { name: 'Lefties', aliases: ['lefties'], category: 'Low-cost & básicos', tip: 'Ótima para básicos baratos e peças simples de reposição sem estourar o teto.', link: 'https://www.lefties.com/pt/' },
+
+        // Fast Fashion & Shopping PT
+        { name: 'Mango', aliases: ['mango'], category: 'Básicos elegantes', tip: 'Ótima para tons neutros versáteis que combinam com quase tudo no armário.', link: 'https://shop.mango.com/pt' },
+        { name: 'H&M', aliases: ['h&m', 'hm', 'h e m'], category: 'Casual & básicos', tip: 'Foque em t-shirts lisas, malhas e ganga de corte clássico; verifique a composição.', link: 'https://www2.hm.com/pt_pt/' },
+        { name: 'Primark', aliases: ['primark'], category: 'Económica & básicos', tip: 'Leve lista fechada para pijamas, meias e básicos; cuidado com o efeito carrinho cheio.', link: 'https://www.primark.com/pt-pt' },
+        { name: 'C&A', aliases: ['c&a', 'ca', 'c e a'], category: 'Casual & família', tip: 'Boa relação qualidade-preço em ganga, básicos de algodão e casacos de inverno.', link: 'https://www.c-and-a.com/pt/pt/shop' },
+        { name: 'Kiabi', aliases: ['kiabi'], category: 'Económica & conforto', tip: 'Útil para peças práticas do dia a dia e básicos a preço acessível.', link: 'https://www.kiabi.pt/' },
+        { name: 'Sfera', aliases: ['sfera'], category: 'Moda & acessórios', tip: 'Boa alternativa no El Corte Inglés para vestidos, blazers e malas a preço médio.', link: 'https://www.sfera.com/pt/' },
+        { name: 'Springfield', aliases: ['springfield'], category: 'Casual & dia a dia', tip: 'Aposte em camisolas, camisas e promoções de meia-estação.', link: 'https://myspringfield.com/pt/pt' },
+        { name: 'Cortefiel', aliases: ['cortefiel'], category: 'Clássico & trabalho', tip: 'Ideal para looks de escritório e peças intemporais em épocas de promoção.', link: 'https://cortefiel.com/pt/pt' },
+        { name: 'Pedro del Hierro', aliases: ['pedro del hierro', 'pdh'], category: 'Elegante & cerimónia', tip: 'Ótima para ocasiões especiais e alfaiataria; acompanhe saldos e outlets.', link: 'https://pedrodelhierro.com/pt/pt' },
+        { name: 'Tiffosi', aliases: ['tiffosi'], category: 'Ganga & casual PT', tip: 'Marca portuguesa forte em jeans (como os One Size) e casacos casuais.', link: 'https://www.tiffosi.com/pt/' },
+        { name: 'Salsa Jeans', aliases: ['salsa', 'salsa jeans'], category: 'Ganga & denim PT', tip: 'Excelente corte em jeans duráveis; espere saldos ou outlet para melhor valor.', link: 'https://www.salsajeans.com/pt/' },
+        { name: 'Quebramar', aliases: ['quebramar'], category: 'Casual & náutico PT', tip: 'Boa para polos, malhas e casacos práticos de estilo clássico português.', link: 'https://www.quebramar.com/' },
+        { name: 'Lion of Porches', aliases: ['lion of porches', 'lion'], category: 'Clássico & sofisticado', tip: 'Acompanhe campanhas e outlet para peças intemporais e camisas.', link: 'https://www.lionofporches.com/pt/' },
+        { name: 'Lanidor', aliases: ['lanidor'], category: 'Elegante & trabalho PT', tip: 'Boa para vestidos e looks formais femininos em saldos.', link: 'https://www.lanidor.com/pt/' },
+        { name: 'Sacoor Brothers', aliases: ['sacoor', 'sacoor brothers'], category: 'Clássico & alfaiataria', tip: 'Excelente para camisas e blazers clássicos, especialmente em época de descontos.', link: 'https://www.sacoorbrothers.com/pt/' },
+        { name: 'Mike Davis', aliases: ['mike davis'], category: 'Casual & desportivo PT', tip: 'Marca portuguesa com boa durabilidade em polos, malhas e casacos.', link: 'https://www.mikedavis.pt/' },
+        { name: 'Mo', aliases: ['mo', 'mo online', 'moda mo'], category: 'Básicos & família PT', tip: 'Preços baixos para essenciais de algodão, pijamas e roupa de casa.', link: 'https://mo-online.com/pt/' },
+        { name: 'Zippy', aliases: ['zippy'], category: 'Infantil & família', tip: 'Referência para moda infantil prática e kits de básicos.', link: 'https://zippyonline.com/pt/' },
+        { name: 'Kookaï', aliases: ['kookai', 'kookaï'], category: 'Feminino & sofisticado', tip: 'Boa para peças marcantes e jantares; compare sempre com o teto mensal.', link: 'https://www.kookai.fr/' },
+        { name: 'Desigual', aliases: ['desigual'], category: 'Estampados & cor', tip: 'Peças diferenciadas e criativas; prefira saldos ou outlet.', link: 'https://www.desigual.com/pt_PT/' },
+        { name: 'Guess', aliases: ['guess'], category: 'Malas & moda premium', tip: 'Muito procurada para carteiras e vestidos; compare preços no outlet/Vinted.', link: 'https://www.guess.eu/pt-pt/' },
+        { name: 'Tommy Hilfiger', aliases: ['tommy', 'tommy hilfiger'], category: 'Clássico & casual premium', tip: 'Aposte em básicos neutros duráveis em saldos ou Freeport/Vila do Conde.', link: 'https://pt.tommy.com/' },
+        { name: 'Calvin Klein', aliases: ['calvin klein', 'ck'], category: 'Básicos & lingerie premium', tip: 'Boa para roupa interior, hoodies e ganga minimalista em promoções.', link: 'https://www.calvinklein.pt/' },
+        { name: 'Levi\'s', aliases: ['levis', "levi's", 'levi'], category: 'Ganga intemporal', tip: 'Invista em cortes clássicos (501, Ribcage) que duram anos; veja também na Vinted.', link: 'https://www.levi.com/PT/pt_PT/' },
+        { name: 'Lacoste', aliases: ['lacoste'], category: 'Clássico & polo', tip: 'Peças de elevada durabilidade; aproveite saldos ou outlets.', link: 'https://www.lacoste.com/pt/' },
+        { name: 'COS', aliases: ['cos'], category: 'Minimalista & cápsula', tip: 'Excelente para cortes arquitetónicos e tecidos nobres que duram várias estações.', link: 'https://www.cos.com/en_eur/' },
+        { name: 'Uniqlo', aliases: ['uniqlo'], category: 'Básicos & tecnologia', tip: 'Famosa por básicos de qualidade, malhas e linha térmica HEATTECH.', link: 'https://www.uniqlo.com/eu/' },
+        { name: 'Carhartt WIP', aliases: ['carhartt', 'carhartt wip'], category: 'Streetwear & durável', tip: 'Peças resistentes de corte utilitário; ótimo valor se encontrar em saldos.', link: 'https://www.carhartt-wip.com/pt' },
+        { name: 'Pepe Jeans', aliases: ['pepe jeans', 'pepe'], category: 'Ganga & casual', tip: 'Boa alternativa em jeans e vestidos casuais durante épocas de saldos.', link: 'https://www.pepejeans.com/pt_pt/' },
+        { name: 'Gant', aliases: ['gant'], category: 'Clássico & intemporal', tip: 'Camisas e malhas de qualidade superior; acompanhe outlets.', link: 'https://www.gant.pt/' },
+        { name: 'Brownie', aliases: ['brownie'], category: 'Jovem & feminino', tip: 'Estilo descontraído e fresco; ideal para vestidos e malhas leves.', link: 'https://www.browniespain.com/pt/' },
+        { name: 'Sézane', aliases: ['sezane', 'sézane'], category: 'Cápsula & parisiense', tip: 'Peças de investimento e malhas bonitas; procure primeiro na Vinted se quiser poupar.', link: 'https://www.sezane.com/pt' },
+        { name: 'Bimba y Lola', aliases: ['bimba y lola', 'bimba'], category: 'Malas & acessórios', tip: 'Conhecida por carteiras e acessórios statement; aproveite os saldos.', link: 'https://www.bimbaylola.com/pt_pt/' },
+
+        // Lingerie, Interior & Banho
+        { name: 'Tezenis', aliases: ['tezenis'], category: 'Lingerie & básicos', tip: 'Excelente para tops básicos, pijamas e promoções tipo leve 3 pague 2.', link: 'https://www.tezenis.com/pt/' },
+        { name: 'Intimissimi', aliases: ['intimissimi'], category: 'Lingerie & malhas finas', tip: 'Boa para tops em modal/seda e lingerie elegante de longa duração.', link: 'https://www.intimissimi.com/pt/' },
+        { name: 'Calzedonia', aliases: ['calzedonia'], category: 'Collants, leggings & praia', tip: 'Foque em leggings pretas e collants resistentes em packs promocionais.', link: 'https://www.calzedonia.com/pt/' },
+        { name: 'Women\'secret', aliases: ['womensecret', "women'secret", 'women secret'], category: 'Pijamas & lingerie', tip: 'Aproveite os saldos para pijamas, roupa de casa e fatos de banho.', link: 'https://womensecret.com/pt/pt' },
+        { name: 'Dama de Copas', aliases: ['dama de copas'], category: 'Lingerie especializada PT', tip: 'Ótima para aconselhamento de tamanho e peças de suporte de qualidade.', link: 'https://www.damadecopas.pt/' },
+
+        // Desporto & Sneakers
+        { name: 'Nike', aliases: ['nike'], category: 'Desporto & sneakers', tip: 'Verifique a secção Outlet/Saldos no site e compare preços antes de comprar.', link: 'https://www.nike.com/pt/' },
+        { name: 'Adidas', aliases: ['adidas'], category: 'Desporto & streetwear', tip: 'Registe-se na adiClub para descontos e ofertas; compare sapatilhas em saldos.', link: 'https://www.adidas.pt/' },
+        { name: 'Puma', aliases: ['puma'], category: 'Desporto & streetwear', tip: 'Ótima para sapatilhas e conjuntos confortáveis; compare preços em outlets antes de comprar.', link: 'https://eu.puma.com/pt/pt' },
+        { name: 'New Balance', aliases: ['new balance', 'nb'], category: 'Sneakers & conforto', tip: 'Modelos clássicos combinam com tudo no dia a dia; acompanhe promoções multimarca.', link: 'https://www.newbalance.pt/' },
+        { name: 'Vans', aliases: ['vans'], category: 'Streetwear & skate', tip: 'Ténis versáteis e duráveis para looks casuais e confortáveis.', link: 'https://www.vans.pt/' },
+        { name: 'Converse', aliases: ['converse', 'all star'], category: 'Sneakers clássicos', tip: 'Clássicos que nunca saem de moda; procure descontos sazonais.', link: 'https://www.converse.com/pt/' },
+        { name: 'Reebok', aliases: ['reebok'], category: 'Desporto & retro', tip: 'Bom custo-benefício em ténis brancos clássicos e roupa de ginásio.', link: 'https://www.reebok.eu/pt-pt' },
+        { name: 'Asics', aliases: ['asics'], category: 'Corrida & conforto', tip: 'Excelente escolha para caminhadas, treino e conforto prolongado.', link: 'https://www.asics.com/pt/pt-pt/' },
+        { name: 'Under Armour', aliases: ['under armour', 'ua'], category: 'Treino & performance', tip: 'Ótima para roupa técnica de treino em outlets.', link: 'https://www.underarmour.pt/' },
+        { name: 'Decathlon', aliases: ['decathlon'], category: 'Desporto & melhor preço', tip: 'Imbatível em preço-qualidade para leggings, ténis básicos e roupa funcional.', link: 'https://www.decathlon.pt/' },
+        { name: 'Sport Zone', aliases: ['sport zone', 'sportzone'], category: 'Multimarca desporto PT', tip: 'Boa para comparar Nike, Adidas e Puma no mesmo sítio e apanhar promoções.', link: 'https://www.sprintersports.com/pt/' },
+        { name: 'JD Sports', aliases: ['jd', 'jd sports'], category: 'Sneakers & streetwear', tip: 'Modelos exclusivos de sapatilhas; compare sempre o preço com o site oficial da marca.', link: 'https://www.jdsports.pt/' },
+        { name: 'Foot Locker', aliases: ['foot locker', 'footlocker'], category: 'Sneakers & lifestyle', tip: 'Útil para ver edições especiais de ténis e promoções de fim de estação.', link: 'https://www.footlocker.pt/' },
+        { name: 'Snipes', aliases: ['snipes'], category: 'Streetwear & ténis', tip: 'Boa seleção urbana; verifique saldos online.', link: 'https://www.snipes.pt/' },
+        { name: 'The North Face', aliases: ['north face', 'the north face'], category: 'Outdoor & inverno', tip: 'Casacos muito duráveis; ideal comprar fora de época ou em promoção.', link: 'https://www.thenorthface.pt/' },
+
+        // Calçado & Acessórios
+        { name: 'Parfois', aliases: ['parfois'], category: 'Acessórios & malas PT', tip: 'Excelente para bijuteria, carteiras, lenços e pequenos presentes.', link: 'https://www.parfois.com/pt/pt/' },
+        { name: 'Seaside', aliases: ['seaside'], category: 'Calçado acessível PT', tip: 'Boa variedade de botas, sandálias e sapatos para o dia a dia e festas.', link: 'https://www.seaside.pt/' },
+        { name: 'Aldo', aliases: ['aldo'], category: 'Calçado & malas', tip: 'Sapatos elegantes para eventos e trabalho; aproveite descontos.', link: 'https://www.aldoshoes.pt/' },
+        { name: 'Foreva', aliases: ['foreva'], category: 'Calçado clássico PT', tip: 'Conhecida por calçado confortável e de pele; veja saldos.', link: 'https://www.foreva.pt/' },
+        { name: 'Prof', aliases: ['prof'], category: 'Calçado multimarca PT', tip: 'Reúne várias marcas de ténis e botas; boa para comparar preços.', link: 'https://www.profonline.pt/' },
+        { name: 'Xti', aliases: ['xti'], category: 'Calçado casual', tip: 'Opções acessíveis de botas e ténis casuais.', link: 'https://www.xtistore.com/' },
+        { name: 'Skechers', aliases: ['skechers'], category: 'Máximo conforto', tip: 'Ideal para quem passa muitas horas em pé ou caminha muito.', link: 'https://www.skechers.pt/' },
+        { name: 'Birkenstock', aliases: ['birkenstock', 'birken'], category: 'Sandálias & conforto', tip: 'Investimento de verão que dura anos se bem cuidado.', link: 'https://www.birkenstock.com/pt/' },
+        { name: 'Crocs', aliases: ['crocs'], category: 'Conforto & casual', tip: 'Práticas para casa, praia e trabalho em pé.', link: 'https://www.crocs.eu/' },
+        { name: 'Tous', aliases: ['tous'], category: 'Joalharia & malas', tip: 'Boa para peças marcantes e presentes; compare valores no outlet.', link: 'https://www.tous.com/pt-pt/' },
+        { name: 'Swarovski', aliases: ['swarovski'], category: 'Joalharia & brilho', tip: 'Ótima para ocasiões especiais; procure saldos sazonais.', link: 'https://www.swarovski.com/pt-PT/' },
+        { name: 'Pandora', aliases: ['pandora'], category: 'Joalharia & presentes', tip: 'Acompanhe campanhas oficiais para evitar pagar preço total.', link: 'https://pt.pandora.net/' },
+        { name: 'Furla', aliases: ['furla'], category: 'Malas de pele premium', tip: 'Clássicos duráveis; compensa procurar em outlets ou segunda mão.', link: 'https://www.furla.com/pt/pt/' },
+        { name: 'Longchamp', aliases: ['longchamp'], category: 'Malas intemporais', tip: 'A Le Pliage dura anos; compare sempre antes de comprar.', link: 'https://www.longchamp.com/pt/pt/' },
+
+        // Beleza & Perfumaria (frequentemente no mesmo orçamento)
+        { name: 'Sephora', aliases: ['sephora'], category: 'Beleza & skincare', tip: 'Evite impulsos na caixa; compare preços e espere pelos dias de 20%.', link: 'https://www.sephora.pt/' },
+        { name: 'Douglas', aliases: ['douglas'], category: 'Perfumaria & maquilhagem', tip: 'Compare sempre o preço online com o da loja física.', link: 'https://www.douglas.pt/' },
+        { name: 'Perfumes & Companhia', aliases: ['perfumes e companhia', 'perfumes & companhia', 'pec'], category: 'Perfumaria PT', tip: 'Use o cartão de cliente e promoções sazonais para perfumes.', link: 'https://www.perfumesecompanhia.pt/' },
+        { name: 'Kiko Milano', aliases: ['kiko', 'kiko milano'], category: 'Maquilhagem acessível', tip: 'Boa relação qualidade-preço em batons e essenciais de maquilhagem.', link: 'https://www.kikocosmetics.com/pt-pt/' },
+        { name: 'Notino', aliases: ['notino'], category: 'Beleza online', tip: 'Costuma ter bons preços em skincare e perfumes originais.', link: 'https://www.notino.pt/' },
+
+        // Online, Multimarca & Segunda Mão
+        { name: 'Vinted', aliases: ['vinted'], category: 'Ocasiões especiais & festas', tip: 'Procure peças usadas 1 vez ou com etiqueta antes de comprar novo.', link: 'https://www.vinted.pt/' },
+        { name: 'Shein', aliases: ['shein'], category: 'Anti-impulso & tendência', tip: 'Aplique a regra das 72h no carrinho e leia sempre avaliações com fotos reais.', link: 'https://pt.shein.com/' },
+        { name: 'Temu', aliases: ['temu'], category: 'Anti-impulso & acessórios', tip: 'Use a Wishlist 72h antes de pagar para evitar compras desnecessárias.', link: 'https://www.temu.com/pt/' },
+        { name: 'Zalando', aliases: ['zalando'], category: 'Multimarca online', tip: 'Ative alertas de preço nos favoritos e aproveite saldos de fim de época.', link: 'https://www.zalando.pt/' },
+        { name: 'ASOS', aliases: ['asos'], category: 'Festas & multimarca', tip: 'Ótima variedade para casamentos e eventos; filtre por preço.', link: 'https://www.asos.com/' },
+        { name: 'About You', aliases: ['about you', 'aboutyou'], category: 'Multimarca online', tip: 'Compare sempre o mesmo artigo com a Zalando e o site da marca.', link: 'https://www.aboutyou.pt/' },
+        { name: 'El Corte Inglés', aliases: ['el corte ingles', 'el corte inglês', 'eci'], category: 'Grandes armazéns', tip: 'Reúne dezenas de marcas num só lugar; destaque nos Dias de Ouro e saldos.', link: 'https://www.elcorteingles.pt/' },
+        { name: 'OLX', aliases: ['olx'], category: 'Segunda mão PT', tip: 'Ótimo para achados locais sem custos de envio; prefira entregas em mão.', link: 'https://www.olx.pt/' },
+        { name: 'Vestiaire Collective', aliases: ['vestiaire', 'vestiaire collective'], category: 'Segunda mão luxo', tip: 'Para peças de designer autenticadas mais baratas do que em loja.', link: 'https://www.vestiairecollective.com/' }
+      ];
+
+      function findKnownStore(inputName) {
+        const clean = (inputName || '').trim().toLowerCase();
+        if (!clean) return null;
+        return KNOWN_STORES.find(s =>
+          s.name.toLowerCase() === clean ||
+          (s.aliases && s.aliases.some(a => a === clean))
+        ) || KNOWN_STORES.find(s =>
+          s.name.toLowerCase().includes(clean) && clean.length >= 3
+        ) || null;
+      }
+
       const defaultChecklist = [
         { id: 'c-1', label: 'Confirmar sobra real no planeador antes de abrir lojas', checked: false },
         { id: 'c-2', label: 'Aplicar regra de 72h em Shein / Temu / compras por impulso', checked: false },
@@ -929,20 +1125,22 @@
 
       function getTotals() {
         const income = Number(state.budget.income || 0);
-        let total = 0;
+        let plannedTotal = 0;
         let fashionCap = 0;
         state.budget.categories.forEach(cat => {
           cat.items.forEach(item => {
-            total += Number(item.value || 0);
+            plannedTotal += Number(item.value || 0);
             if (item.isFashion || /roupa|moda/i.test(item.name)) {
               fashionCap += Number(item.value || 0);
             }
           });
         });
         const fashionSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const extraFashion = Math.max(0, fashionSpent - fashionCap);
+        const total = plannedTotal + extraFashion;
         const left = income - total;
         const rate = income > 0 ? Math.max(0, (left / income) * 100) : 0;
-        return { income, total, left, rate, fashionCap, fashionSpent, fashionLeft: fashionCap - fashionSpent };
+        return { income, plannedTotal, total, left, rate, fashionCap, fashionSpent, extraFashion, fashionLeft: fashionCap - fashionSpent };
       }
 
       // AUTH
@@ -1095,6 +1293,14 @@
         $('budget-bar').style.background = t.left >= 0 ? 'var(--primary)' : 'var(--red)';
         $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
         $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
+        const noteEl = $('budget-expenses-note');
+        if (noteEl) {
+          if (t.fashionSpent > 0) {
+            noteEl.innerHTML = `🛍️ <strong>Compras registadas em Gastos:</strong> ${eur(t.fashionSpent)}` + (t.extraFashion > 0 ? ` (<span style="color:var(--red);">${eur(t.extraFashion)} acima do teto, já descontado do salário</span>)` : ` (dentro do teto mensal)`);
+          } else {
+            noteEl.textContent = 'As compras que registar em Gastos são abatidas automaticamente aqui no seu orçamento.';
+          }
+        }
 
         const wrap = $('budget-categories');
         wrap.innerHTML = '';
@@ -1207,6 +1413,14 @@
         $('budget-bar').style.width = pct + '%';
         $('budget-rate').textContent = `Poupança: ${t.rate.toFixed(1).replace('.', ',')}%`;
         $('budget-fashion-cap').textContent = `Teto Moda: ${eur(t.fashionCap)}`;
+        const noteEl = $('budget-expenses-note');
+        if (noteEl) {
+          if (t.fashionSpent > 0) {
+            noteEl.innerHTML = `🛍️ <strong>Compras registadas em Gastos:</strong> ${eur(t.fashionSpent)}` + (t.extraFashion > 0 ? ` (<span style="color:var(--red);">${eur(t.extraFashion)} acima do teto, já descontado do salário</span>)` : ` (dentro do teto mensal)`);
+          } else {
+            noteEl.textContent = 'As compras que registar em Gastos são abatidas automaticamente aqui no seu orçamento.';
+          }
+        }
         renderHome();
       }
 
@@ -1227,6 +1441,43 @@
         toast('Orçamento restaurado');
       });
 
+      // Populate datalist with known Portugal stores
+      function populateKnownStoresDatalist() {
+        const dl = $('known-stores-datalist');
+        if (!dl) return;
+        dl.innerHTML = KNOWN_STORES.map(s => `<option value="${s.name}"></option>`).join('');
+      }
+      populateKnownStoresDatalist();
+
+      // Auto-fill fields when typing a known store
+      let lastAutoName = '';
+      function tryAutoFillStore(force) {
+        const nameVal = $('store-name').value.trim();
+        const match = findKnownStore(nameVal);
+        const hint = $('store-auto-hint');
+        if (!match) {
+          if (hint) hint.textContent = 'Loja fora do catálogo local — pode preencher manualmente o foco, a dica e o link.';
+          return;
+        }
+        const changedStore = match.name !== lastAutoName;
+        if (force || changedStore || !$('store-cat').value.trim()) $('store-cat').value = match.category;
+        if (force || changedStore || !$('store-tip').value.trim()) $('store-tip').value = match.tip;
+        if (force || changedStore || !$('store-link').value.trim()) $('store-link').value = match.link;
+        lastAutoName = match.name;
+        if (hint) hint.textContent = `✓ Loja reconhecida: ${match.name} (foco, dica e site preenchidos automaticamente).`;
+      }
+
+      $('store-name').addEventListener('change', () => tryAutoFillStore(true));
+      $('store-name').addEventListener('input', () => {
+        const match = findKnownStore($('store-name').value.trim());
+        if (match && match.name.toLowerCase() === $('store-name').value.trim().toLowerCase()) {
+          tryAutoFillStore(false);
+        }
+      });
+
+      // Auto-enrich any previously saved store that has empty tip/link
+      let editingStoreIdx = null;
+
       // RENDER STORES
       function renderStores() {
         const list = $('stores-list');
@@ -1234,51 +1485,86 @@
         state.stores.forEach((st, idx) => {
           const card = document.createElement('div');
           card.className = 'card';
-          card.innerHTML = `
-            <div class="row" style="margin-bottom:6px;">
-              <strong>${st.name}</strong>
-              <span class="pill">${st.category || 'Loja'}</span>
-            </div>
-            <p class="muted" style="margin:4px 0 10px;">${st.tip || 'Sem dica adicionada.'}</p>
-            <div class="row wrap">
-              <div style="display:flex; gap:6px;">
-                ${st.link ? `<a href="${st.link}" target="_blank" rel="noopener" class="btn-soft" style="text-decoration:none;">Abrir site</a>` : ''}
-                <button type="button" class="btn-soft" data-feature="${idx}">Destacar no Início</button>
+          if (editingStoreIdx === idx) {
+            card.innerHTML = `
+              <div class="field"><input type="text" data-ed-name value="${(st.name || '').replace(/"/g, '&quot;')}" /></div>
+              <div class="field"><input type="text" data-ed-cat value="${(st.category || '').replace(/"/g, '&quot;')}" placeholder="Foco" /></div>
+              <div class="field"><textarea rows="2" data-ed-tip placeholder="Dica pessoal">${st.tip || ''}</textarea></div>
+              <div class="field"><input type="url" data-ed-link value="${(st.link || '').replace(/"/g, '&quot;')}" placeholder="https://..." /></div>
+              <div class="row">
+                <button type="button" class="btn-primary" style="flex:1; padding:9px;" data-save-edit>Guardar alterações</button>
+                <button type="button" class="btn-outline" data-cancel-edit>Cancelar</button>
               </div>
-              <button type="button" class="btn-danger" data-del-store="${idx}">Apagar</button>
-            </div>
-          `;
-          card.querySelector('[data-feature]').addEventListener('click', () => {
-            tipIndex = idx;
-            saveState();
-            toast(`${st.name} em destaque no Início`);
-          });
-          card.querySelector('[data-del-store]').addEventListener('click', () => {
-            state.stores.splice(idx, 1);
-            saveState();
-            renderAll();
-          });
+            `;
+            card.querySelector('[data-save-edit]').addEventListener('click', () => {
+              st.name = card.querySelector('[data-ed-name]').value.trim() || st.name;
+              st.category = card.querySelector('[data-ed-cat]').value.trim() || 'Favorita';
+              st.tip = card.querySelector('[data-ed-tip]').value.trim();
+              st.link = card.querySelector('[data-ed-link]').value.trim();
+              editingStoreIdx = null;
+              saveState();
+              renderAll();
+              toast('Loja atualizada');
+            });
+            card.querySelector('[data-cancel-edit]').addEventListener('click', () => {
+              editingStoreIdx = null;
+              renderStores();
+            });
+          } else {
+            card.innerHTML = `
+              <div class="row" style="margin-bottom:6px;">
+                <strong>${st.name}</strong>
+                <span class="pill">${st.category || 'Loja'}</span>
+              </div>
+              <p class="muted" style="margin:4px 0 10px;">${st.tip || 'Sem dica adicionada.'}</p>
+              <div class="row wrap">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${st.link ? `<a href="${st.link}" target="_blank" rel="noopener" class="btn-soft" style="text-decoration:none;">Abrir site</a>` : ''}
+                  <button type="button" class="btn-soft" data-edit-store="${idx}">Editar</button>
+                  <button type="button" class="btn-soft" data-feature="${idx}">Destacar no Início</button>
+                </div>
+                <button type="button" class="btn-danger" data-del-store="${idx}">Apagar</button>
+              </div>
+            `;
+            card.querySelector('[data-edit-store]').addEventListener('click', () => {
+              editingStoreIdx = idx;
+              renderStores();
+            });
+            card.querySelector('[data-feature]').addEventListener('click', () => {
+              tipIndex = idx;
+              saveState();
+              toast(`${st.name} em destaque no Início`);
+            });
+            card.querySelector('[data-del-store]').addEventListener('click', () => {
+              state.stores.splice(idx, 1);
+              saveState();
+              renderAll();
+            });
+          }
           list.appendChild(card);
         });
       }
 
       $('add-store-btn').addEventListener('click', () => {
-        const name = $('store-name').value.trim();
-        if (!name) return toast('Indique o nome da loja');
+        const rawName = $('store-name').value.trim();
+        if (!rawName) return toast('Indique o nome da loja');
+        const match = findKnownStore(rawName);
         state.stores.unshift({
           id: 's-' + Date.now(),
-          name,
-          category: $('store-cat').value.trim() || 'Favorita',
-          tip: $('store-tip').value.trim(),
-          link: $('store-link').value.trim()
+          name: match ? match.name : rawName,
+          category: $('store-cat').value.trim() || (match ? match.category : 'Favorita'),
+          tip: $('store-tip').value.trim() || (match ? match.tip : ''),
+          link: $('store-link').value.trim() || (match ? match.link : '')
         });
         $('store-name').value = '';
         $('store-cat').value = '';
         $('store-tip').value = '';
         $('store-link').value = '';
+        lastAutoName = '';
+        if ($('store-auto-hint')) $('store-auto-hint').textContent = 'Ao escrever uma loja conhecida em Portugal, o foco, a dica e o site preenchem-se sozinhos.';
         saveState();
         renderAll();
-        toast('Loja adicionada');
+        toast(match ? `${match.name} adicionada com dados automáticos!` : 'Loja adicionada');
       });
       $('reset-stores-btn').addEventListener('click', () => {
         state.stores = JSON.parse(JSON.stringify(defaultStores));
@@ -1287,35 +1573,94 @@
         toast('Guia de lojas restaurado');
       });
 
-      // WARDROBE & WISHLIST
-      function readPhotoFile(callback) {
-        const inp = $('item-photo');
-        const file = inp.files && inp.files[0];
-        if (!file) return callback('');
+      // WARDROBE & WISHLIST (with Camera + OCR tag reader)
+      let currentPhotoData = '';
+
+      async function runTagOCR(dataUrl) {
+        const statusEl = $('ocr-status');
+        if (!statusEl) return;
+        statusEl.textContent = '🔎 A ler etiqueta (loja e preço)...';
+        if (!window.Tesseract) {
+          statusEl.textContent = 'Foto carregada! (Leitura automática indisponível offline — preencha loja e preço manualmente.)';
+          return;
+        }
+        try {
+          const result = await window.Tesseract.recognize(dataUrl, 'por+eng');
+          const rawText = (result && result.data && result.data.text) ? result.data.text : '';
+          const low = rawText.toLowerCase();
+
+          // Detect known store in label text
+          let foundStore = '';
+          for (const ks of KNOWN_STORES) {
+            const names = [ks.name.toLowerCase(), ...(ks.aliases || []).map(a => a.toLowerCase())];
+            if (names.some(n => n.length >= 3 && low.includes(n))) {
+              foundStore = ks.name;
+              break;
+            }
+          }
+
+          // Detect price in label text (e.g. 29,99 € / EUR 29.99 / €29,99)
+          const priceMatches = [...rawText.matchAll(/(?:€|eur)?\s*(\d{1,3}[.,]\d{2})\s*(?:€|eur)?/gi)];
+          let foundPrice = '';
+          if (priceMatches.length > 0) {
+            const val = priceMatches[0][1].replace(',', '.');
+            const num = Number(val);
+            if (!isNaN(num) && num > 0 && num < 2000) foundPrice = num.toFixed(2);
+          }
+
+          if (foundStore && !$('item-store').value.trim()) $('item-store').value = foundStore;
+          if (foundPrice && !$('item-price').value.trim()) $('item-price').value = foundPrice;
+
+          if (foundStore || foundPrice) {
+            statusEl.textContent = `✅ Etiqueta lida! ${foundStore ? 'Loja: ' + foundStore + ' ' : ''}${foundPrice ? '• Preço: ' + foundPrice + ' €' : ''}`;
+          } else {
+            statusEl.textContent = 'Foto guardada! Não consegui ler o preço/loja automaticamente — pode ajustar acima.';
+          }
+        } catch (err) {
+          statusEl.textContent = 'Foto carregada! Preencha loja e preço manualmente se necessário.';
+        }
+      }
+
+      function handlePhotoSelect(file) {
+        if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => callback(reader.result);
+        reader.onload = () => {
+          currentPhotoData = reader.result;
+          const prev = $('item-photo-preview');
+          if (prev) {
+            prev.src = currentPhotoData;
+            prev.classList.remove('hidden');
+          }
+          runTagOCR(currentPhotoData);
+        };
         reader.readAsDataURL(file);
       }
+
+      if ($('item-camera')) $('item-camera').addEventListener('change', (e) => handlePhotoSelect(e.target.files && e.target.files[0]));
+      if ($('item-photo')) $('item-photo').addEventListener('change', (e) => handlePhotoSelect(e.target.files && e.target.files[0]));
 
       function addPiece(targetList) {
         const name = $('item-name').value.trim();
         if (!name) return toast('Escreva o nome da peça');
         const store = $('item-store').value.trim() || 'Loja';
         const price = Number($('item-price').value || 0);
-        readPhotoFile((photo) => {
-          state[targetList].unshift({
-            id: 'p-' + Date.now(),
-            name, store, price, photo,
-            createdAt: Date.now()
-          });
-          $('item-name').value = '';
-          $('item-store').value = '';
-          $('item-price').value = '';
-          $('item-photo').value = '';
-          saveState();
-          renderAll();
-          toast(targetList === 'wardrobe' ? 'Peça guardada no armário' : 'Adicionada à Wishlist 72h');
+        state[targetList].unshift({
+          id: 'p-' + Date.now(),
+          name, store, price, photo: currentPhotoData,
+          createdAt: Date.now()
         });
+        $('item-name').value = '';
+        $('item-store').value = '';
+        $('item-price').value = '';
+        if ($('item-photo')) $('item-photo').value = '';
+        if ($('item-camera')) $('item-camera').value = '';
+        currentPhotoData = '';
+        const prev = $('item-photo-preview');
+        if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+        if ($('ocr-status')) $('ocr-status').textContent = '';
+        saveState();
+        renderAll();
+        toast(targetList === 'wardrobe' ? 'Peça guardada no armário' : 'Adicionada à Wishlist 72h');
       }
       $('add-wardrobe-btn').addEventListener('click', () => addPiece('wardrobe'));
       $('add-wishlist-btn').addEventListener('click', () => addPiece('wishlist'));
@@ -1448,14 +1793,89 @@
         toast('Compra registada');
       });
 
-      // AI LOCAL ASSISTANT
+      // AI LOCAL ASSISTANT (with Wardrobe/Wishlist visual cards + direct store search links)
+      function getStoreSearchUrl(store, query) {
+        const q = encodeURIComponent(query || 'blusa');
+        const name = (store.name || '').toLowerCase();
+        if (name.includes('vinted')) return `https://www.vinted.pt/catalog?search_text=${q}`;
+        if (name.includes('zara')) return `https://www.zara.com/pt/pt/search?searchTerm=${q}`;
+        if (name.includes('mango')) return `https://shop.mango.com/pt/search?q=${q}`;
+        if (name.includes('h&m') || name === 'hm') return `https://www2.hm.com/pt_pt/search-results.html?q=${q}`;
+        if (name.includes('stradivarius')) return `https://www.stradivarius.com/pt/search.html?term=${q}`;
+        if (name.includes('pull')) return `https://www.pullandbear.com/pt/search?q=${q}`;
+        if (name.includes('bershka')) return `https://www.bershka.com/pt/q/${q}`;
+        if (name.includes('shein')) return `https://pt.shein.com/pdsearch/${q}/`;
+        if (name.includes('nike')) return `https://www.nike.com/pt/w?q=${q}`;
+        if (name.includes('adidas')) return `https://www.adidas.pt/search?q=${q}`;
+        if (name.includes('puma')) return `https://eu.puma.com/pt/pt/search?q=${q}`;
+        if (name.includes('zalando')) return `https://www.zalando.pt/catalogo/?q=${q}`;
+        return store.link || `https://www.google.com/search?q=${encodeURIComponent((store.name || '') + ' ' + query + ' portugal')}`;
+      }
+
+      function getPreferredStores() {
+        const counts = {};
+        [...state.wardrobe, ...state.wishlist].forEach(p => {
+          const k = (p.store || '').trim().toLowerCase();
+          if (k) counts[k] = (counts[k] || 0) + 1;
+        });
+        return [...state.stores].sort((a, b) => {
+          const ca = counts[(a.name || '').toLowerCase()] || 0;
+          const cb = counts[(b.name || '').toLowerCase()] || 0;
+          return cb - ca;
+        });
+      }
+
+      function extractGarmentKeyword(text) {
+        const kws = ['blusa', 'camisa', 't-shirt', 'top', 'calça', 'jeans', 'ganga', 'vestido', 'saia', 'casaco', 'blazer', 'camisola', 'malha', 'sapatilha', 'ténis', 'bota', 'sandália', 'mala', 'carteira', 'pijama', 'bikini', 'festa'];
+        const low = text.toLowerCase();
+        return kws.find(k => low.includes(k)) || '';
+      }
+
       function renderChat() {
         const box = $('chat-box');
         box.innerHTML = '';
         state.chat.forEach(m => {
           const d = document.createElement('div');
           d.className = 'msg ' + m.from;
-          d.textContent = m.text;
+
+          const textEl = document.createElement('div');
+          textEl.textContent = m.text;
+          d.appendChild(textEl);
+
+          if (m.items && m.items.length > 0) {
+            const grid = document.createElement('div');
+            grid.className = 'ai-cards-grid';
+            m.items.forEach(it => {
+              const card = document.createElement('div');
+              card.className = 'ai-rec-card';
+              card.innerHTML = `
+                ${it.photo ? `<img class="ai-rec-img" src="${it.photo}" alt="${it.name}" />` : `<div class="ai-rec-img">👗</div>`}
+                <div class="ai-rec-body">
+                  <strong>${it.name}</strong>
+                  <span class="muted" style="font-size:11px;">${it.store || 'Loja'} • ${eur(it.price)}</span>
+                  <span class="pill" style="align-self:flex-start; font-size:9px; padding:2px 6px; margin-top:2px;">${it.source}</span>
+                </div>
+              `;
+              grid.appendChild(card);
+            });
+            d.appendChild(grid);
+          }
+
+          if (m.links && m.links.length > 0) {
+            const row = document.createElement('div');
+            row.className = 'ai-links-row';
+            m.links.forEach(l => {
+              const a = document.createElement('a');
+              a.className = 'ai-link-chip';
+              a.href = l.url;
+              a.target = '_blank';
+              a.rel = 'noopener';
+              a.textContent = `🔎 ${l.label}`;
+              row.appendChild(a);
+            });
+            d.appendChild(row);
+          }
+
           box.appendChild(d);
         });
         box.scrollTop = box.scrollHeight;
@@ -1464,11 +1884,41 @@
       function replyAI(text) {
         const t = getTotals();
         const q = text.toLowerCase();
-        const storesStr = state.stores.map(s => s.name).slice(0, 4).join(', ');
-        let answer = '';
         const priceMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+        const targetBudget = priceMatch ? Number(priceMatch[1].replace(',', '.')) : Math.max(0, t.fashionLeft);
+        const kw = extractGarmentKeyword(text);
+        const preferredStores = getPreferredStores();
+
+        let answer = '';
+        let recItems = [];
+        let recLinks = [];
+
+        // Match items from user's own Wardrobe & Wishlist
+        if (kw || priceMatch || q.includes('indica') || q.includes('comprar') || q.includes('suger')) {
+          const allSaved = [
+            ...state.wishlist.map(p => ({ ...p, source: 'Wishlist 72h' })),
+            ...state.wardrobe.map(p => ({ ...p, source: 'Armário' }))
+          ];
+          recItems = allSaved.filter(p => {
+            const matchesKw = !kw || (p.name || '').toLowerCase().includes(kw);
+            const matchesPrice = !targetBudget || Number(p.price || 0) <= targetBudget;
+            return matchesKw && matchesPrice;
+          }).slice(0, 4);
+
+          const searchTerm = kw || 'roupa';
+          recLinks = preferredStores.slice(0, 4).map(st => ({
+            label: `${st.name} (${kw ? kw : 'ver'} ≤ ${Math.round(targetBudget || 50)}€)`,
+            url: getStoreSearchUrl(st, searchTerm)
+          }));
+        }
+
         if (q.includes('quanto') && q.includes('gastar')) {
-          answer = `Este mês o seu Teto de Moda é ${eur(t.fashionCap)} e já gastou ${eur(t.fashionSpent)}. Ainda tem ${eur(t.fashionLeft)} livres para roupa (a sua sobra total do mês é ${eur(t.left)}).`;
+          answer = `Este mês o seu Teto de Moda é ${eur(t.fashionCap)} e já gastou ${eur(t.fashionSpent)}. Ainda tem ${eur(t.fashionLeft)} livres para roupa (sobra total do mês: ${eur(t.left)}).`;
+        } else if (kw && priceMatch) {
+          const fitMsg = targetBudget <= t.fashionLeft
+            ? `Cabe no seu Teto de Moda (${eur(t.fashionLeft)} livres).`
+            : `Atenção: ${eur(targetBudget)} está acima do que resta do seu Teto de Moda (${eur(t.fashionLeft)}).`;
+          answer = `Para "${kw}" até ${eur(targetBudget)}: ${fitMsg} ${recItems.length > 0 ? 'Encontrei estas peças que já guardou:' : 'Guarde fotos no Armário/Wishlist para eu aprender o seu estilo — entretanto, deixo links diretos das suas lojas favoritas para ver fotos e preços reais:'}`;
         } else if (priceMatch && (q.includes('comprar') || q.includes('vale') || q.includes('peça'))) {
           const price = Number(priceMatch[1].replace(',', '.'));
           if (price <= t.fashionLeft) {
@@ -1477,13 +1927,18 @@
             answer = `Atenção: ${eur(price)} ultrapassa o que resta do seu Teto de Moda (${eur(t.fashionLeft)}). Recomendo esperar saldos, procurar semelhante na Vinted ou colocar na Wishlist 72h.`;
           }
         } else if (q.includes('loja') || q.includes('dica')) {
-          const st = state.stores[Math.floor(Math.random() * state.stores.length)];
+          const st = preferredStores[0] || state.stores[Math.floor(Math.random() * state.stores.length)];
           answer = st ? `Para ${st.name} (${st.category}): ${st.tip || 'foco em peças versáteis!'}` : 'Adicione as suas lojas favoritas no Guia de Lojas.';
+          if (preferredStores.length > 0) {
+            recLinks = preferredStores.slice(0, 3).map(s => ({ label: s.name, url: getStoreSearchUrl(s, kw || '') }));
+          }
         } else {
-          answer = `Com base no seu orçamento atual (sobra de ${eur(t.left)}, teto moda livre: ${eur(t.fashionLeft)}) e lojas (${storesStr || 'sem lojas'}), sugiro priorizar básicos que combinem com pelo menos 3 looks que já tem.`;
+          const storesStr = preferredStores.map(s => s.name).slice(0, 4).join(', ');
+          answer = `Com base no seu orçamento atual (sobra de ${eur(t.left)}, teto moda livre: ${eur(t.fashionLeft)}) e lojas preferidas (${storesStr || 'sem lojas'}), sugiro priorizar básicos que combinem com pelo menos 3 looks que já tem.`;
         }
+
         state.chat.push({ from: 'user', text });
-        state.chat.push({ from: 'bot', text: answer });
+        state.chat.push({ from: 'bot', text: answer, items: recItems, links: recLinks });
         saveState();
         renderChat();
       }
@@ -1522,6 +1977,30 @@
         renderExpenses();
         renderChat();
       }
+
+      // Defensive cleanup for any platform badge injected outside #app-shell
+      function hidePlatformBadges() {
+        try {
+          document.querySelectorAll('a, div, button').forEach(el => {
+            if (el.closest('#app-shell') || el.closest('#auth-screen') || el.id === 'toast') return;
+            const txt = (el.textContent || '').trim().toLowerCase();
+            const href = (el.getAttribute('href') || '').toLowerCase();
+            if (
+              txt.includes('powered by netlify') ||
+              txt.includes('powered by netfly') ||
+              href.includes('netlify.com') ||
+              href.includes('netlify.app')
+            ) {
+              el.style.setProperty('display', 'none', 'important');
+              el.style.setProperty('visibility', 'hidden', 'important');
+              el.style.setProperty('pointer-events', 'none', 'important');
+            }
+          });
+        } catch (e) {}
+      }
+      hidePlatformBadges();
+      setTimeout(hidePlatformBadges, 600);
+      setTimeout(hidePlatformBadges, 1800);
 
       // INIT
       if (state.user) {
